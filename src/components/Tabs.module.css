@@ -1,0 +1,82 @@
+.tabs,
+.segments {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  max-width: 100%;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+.tabs {
+  width: max-content;
+  padding: 5px;
+  border-radius: 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.inPanel {
+  background: var(--color-surface-alt);
+}
+.segments {
+  padding: 4px;
+  border-radius: 14px;
+}
+.tab,
+.segment {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  font-weight: 580;
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 0 1.05rem;
+}
+.tab {
+  min-height: 44px;
+  border-radius: 12px;
+}
+.segment {
+  min-height: 44px;
+  border-radius: 10px;
+}
+.tab:focus-visible,
+.segment:focus-visible {
+  outline-offset: -3px;
+}
+.text {
+  position: relative;
+  display: grid;
+}
+.tab[aria-current],
+.tab[aria-pressed="true"] {
+  color: var(--color-surface);
+}
+.segment[aria-pressed="true"] {
+  color: var(--color-on-choice);
+}
+.tabPill,
+.segmentPill {
+  position: absolute;
+  inset: 0;
+  background: var(--color-text);
+}
+.segmentPill {
+  background: var(--color-choice);
+}
+@media (max-width: 760px) {
+  .segments {
+    width: 100%;
+  }
+  .segment {
+    flex: 1;
+    padding-inline: 0.3rem;
+  }
+  .tab {
+    padding-inline: 0.8rem;
+  }
+}

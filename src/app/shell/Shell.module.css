@@ -1,0 +1,34 @@
+.app {
+  --side: 248px;
+  display: grid;
+  grid-template-columns: var(--side) minmax(0, 1fr);
+  max-width: 1480px;
+  margin: 0 auto;
+  transition: grid-template-columns 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.collapsed {
+  --side: 88px;
+}
+.column {
+  min-width: 0;
+  padding: 14px 16px 64px 14px;
+}
+.main {
+  margin-top: 14px;
+}
+.app.signedOut {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 1180px;
+}
+@media (max-width: 760px) {
+  .app,
+  .app.signedOut {
+    display: block;
+  }
+  .column {
+    padding: 8px 8px calc(104px + env(safe-area-inset-bottom, 0px));
+  }
+  .signedOut .column {
+    padding-bottom: 24px;
+  }
+}

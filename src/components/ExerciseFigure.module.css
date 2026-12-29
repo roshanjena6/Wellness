@@ -1,0 +1,32 @@
+.figure {
+  width: 128px;
+  text-align: center;
+}
+.large {
+  width: 170px;
+}
+.figure svg {
+  display: block;
+  width: 100%;
+  border-radius: 14px;
+  background: var(--figure-bg, var(--color-surface-alt));
+}
+.floor {
+  stroke: var(--color-border-strong);
+  stroke-width: 1.5;
+}
+.body,
+.arm {
+  fill: none;
+  stroke: var(--chart-1);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.arm {
+  stroke: var(--chart-2);
+  stroke-width: 5;
+}
+.head {
+  fill: var(--chart-1);
+}

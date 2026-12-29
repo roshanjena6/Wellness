@@ -1,0 +1,145 @@
+.side {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  padding: 20px 6px 20px 18px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.side > * {
+  flex-shrink: 0;
+}
+.logo {
+  margin-bottom: 22px;
+  padding: 0 6px;
+}
+.nav {
+  display: grid;
+  gap: 4px;
+}
+.item,
+.fold {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 13px;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  font-weight: 580;
+  text-decoration: none;
+}
+.fold {
+  margin-top: auto;
+  font-weight: 540;
+}
+.item:hover,
+.fold:hover,
+.item[aria-current] {
+  color: var(--color-text);
+}
+.item[aria-current] {
+  font-weight: 640;
+}
+.highlight {
+  position: absolute;
+  inset: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+.highlight::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 12px;
+  bottom: 12px;
+  width: 5px;
+  border-radius: 0 3px 3px 0;
+  background: var(--brand-2);
+  box-shadow: 0 0 0 1px var(--chart-edge);
+}
+.icon,
+.text {
+  position: relative;
+}
+.foldIcon {
+  transition: rotate 0.3s;
+}
+.collapsed .foldIcon {
+  rotate: 180deg;
+}
+@media (min-width: 761px) {
+  .collapsed .text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .collapsed .item,
+  .collapsed .fold {
+    justify-content: center;
+    padding: 0;
+  }
+  .collapsed .logo {
+    padding: 0;
+  }
+}
+@media (max-width: 760px) {
+  .side {
+    display: contents;
+  }
+  .logo,
+  .fold,
+  .item.more {
+    display: none;
+  }
+  .nav {
+    position: fixed;
+    z-index: 9;
+    left: 8px;
+    right: 8px;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    gap: 0;
+    padding: 5px;
+    border: 1px solid var(--color-border);
+    border-radius: 20px;
+    background: var(--color-surface);
+    box-shadow: 0 10px 30px color-mix(in srgb, var(--night-ink) 20%, transparent);
+  }
+  .item {
+    flex: 1 1 auto;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    width: auto;
+    height: 50px;
+    padding: 0 0.2rem 0.2rem;
+    font-size: 0.76rem;
+    line-height: 1.4;
+  }
+  .item[aria-current] {
+    color: var(--color-on-accent);
+  }
+  .icon {
+    width: 19px;
+    height: 19px;
+  }
+  .highlight {
+    border: 0;
+    background: var(--color-accent);
+  }
+  .highlight::before {
+    display: none;
+  }
+}

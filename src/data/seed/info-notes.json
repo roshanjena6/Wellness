@@ -1,0 +1,67 @@
+{
+ "login": {
+  "title": "Sign-in security",
+  "works": "Passwords, lockout after 5 tries, email codes, two-step sign-in and a 30-minute time-out all work in this browser.",
+  "launch": "A secure server holds accounts and checks every request. Until then, use demo passwords only."
+ },
+ "email": {
+  "title": "Email",
+  "works": "Every message the app would send appears in the demo inbox, and its links and codes work.",
+  "launch": "Real emails to your staff, from your own address."
+ },
+ "push": {
+  "title": "Phone and browser alerts",
+  "works": "The in-app inbox works, including quiet hours and preferences.",
+  "launch": "Alerts on a locked phone or outside the app."
+ },
+ "foods": {
+  "title": "Food database",
+  "works": "Search covers a built-in list of common foods, and any product you add yourself is found by its barcode next time.",
+  "launch": "A licensed Australian food database with branded products."
+ },
+ "scan": {
+  "title": "Barcode camera",
+  "works": "Scanning works once you allow the camera. You can also scan a photo.",
+  "launch": "The same scanner, connected to the full food database."
+ },
+ "photos": {
+  "title": "Recipe photos",
+  "works": "Coaches can upload photos. Recipes without one show a drawing.",
+  "launch": "Professional photos for every recipe."
+ },
+ "video": {
+  "title": "Exercise demonstrations",
+  "works": "Animated drawings show each movement, and coaches can link a video.",
+  "launch": "Filmed demonstrations hosted with the app."
+ },
+ "files": {
+  "title": "Uploaded files",
+  "works": "Uploads, downloads and access rules work. Files up to 5 MB stay in this browser.",
+  "launch": "Secure file storage, so everyone allowed can open a file on any device."
+ },
+ "sample": {
+  "title": "Sample people",
+  "works": "Points for the demo accounts and anyone who joins here are real. The other names and team starting points are samples.",
+  "launch": "Real employees only."
+ },
+ "reports": {
+  "title": "Report figures",
+  "works": "People you add here are counted live, on top of sample figures for earlier months.",
+  "launch": "Every figure comes from live company data."
+ },
+ "tenants": {
+  "title": "Keeping companies apart",
+  "works": "Each company sees only its own people, documents, branding and reports.",
+  "launch": "The server enforces that separation, for 500 people and more companies later."
+ },
+ "storage": {
+  "title": "Where data is saved",
+  "works": "Everything is saved in this browser only. Clearing browser data removes it.",
+  "launch": "A hosted database with backups, shared across devices."
+ },
+ "privacy": {
+  "title": "Privacy requests",
+  "works": "You can export your data, and clearing it removes it from this browser.",
+  "launch": "Full request handling, retention rules and an audit trail, checked against Australian privacy law."
+ }
+}

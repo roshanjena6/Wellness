@@ -1,0 +1,56 @@
+[
+ {
+  "hour": 0,
+  "top": "#081C17",
+  "middle": "#113229",
+  "bottom": "#1F5143"
+ },
+ {
+  "hour": 4.4,
+  "top": "#0B241D",
+  "middle": "#1A4539",
+  "bottom": "#3B6B57"
+ },
+ {
+  "hour": 6,
+  "top": "#173F35",
+  "middle": "#3E6E57",
+  "bottom": "#73874F"
+ },
+ {
+  "hour": 7.6,
+  "top": "#1B5547",
+  "middle": "#2C7965",
+  "bottom": "#478A72"
+ },
+ {
+  "hour": 12,
+  "top": "#1A5647",
+  "middle": "#2A7763",
+  "bottom": "#3C846D"
+ },
+ {
+  "hour": 16.6,
+  "top": "#19503F",
+  "middle": "#2F7560",
+  "bottom": "#4F8264"
+ },
+ {
+  "hour": 18.7,
+  "top": "#143A30",
+  "middle": "#386450",
+  "bottom": "#74803F"
+ },
+ {
+  "hour": 20.2,
+  "top": "#0B241D",
+  "middle": "#1A4539",
+  "bottom": "#2F5C4C"
+ },
+ {
+  "hour": 24,
+  "top": "#081C17",
+  "middle": "#113229",
+  "bottom": "#1F5143"
+ }
+]

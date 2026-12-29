@@ -1,0 +1,63 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 14px;
+}
+.grid > * {
+  min-width: 0;
+}
+.panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-lg);
+  padding: 26px 28px;
+}
+.panel > h2 {
+  margin-bottom: 0.7rem;
+}
+/* Everything placed on the dark panel picks its colours up from here. */
+.dark {
+  background: var(--color-panel);
+  color: var(--color-on-panel);
+  border-color: transparent;
+  --color-text-muted: var(--color-on-panel-muted);
+  --color-focus: var(--color-accent);
+  --color-link: var(--color-accent);
+  --button-bg: color-mix(in srgb, var(--color-on-panel) 10%, transparent);
+  --button-border: color-mix(in srgb, var(--color-on-panel) 24%, transparent);
+  --button-text: var(--color-on-panel);
+  --bar-track: color-mix(in srgb, var(--color-on-panel) 16%, transparent);
+  --bar-fill: var(--color-accent);
+}
+.span12 {
+  grid-column: 1 / -1;
+}
+.span3 {
+  grid-column: span 3;
+}
+.span4 {
+  grid-column: span 4;
+}
+.span5 {
+  grid-column: span 5;
+}
+.span6 {
+  grid-column: span 6;
+}
+.span7 {
+  grid-column: span 7;
+}
+.span8 {
+  grid-column: span 8;
+}
+@media (max-width: 1020px) {
+  .grid > * {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 760px) {
+  .panel {
+    padding: 22px 20px;
+    border-radius: 20px;
+  }
+}

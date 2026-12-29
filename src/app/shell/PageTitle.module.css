@@ -1,0 +1,53 @@
+.block {
+  position: absolute;
+  left: 36px;
+  right: 36px;
+  top: 84px;
+  pointer-events: none;
+}
+.block h1 {
+  font-size: clamp(2.35rem, 5.2vw, 4.4rem);
+  font-weight: 640;
+  font-stretch: 112%;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  outline: none;
+}
+.block p {
+  max-width: 44ch;
+  margin: 0.8rem 0 0;
+  font-size: 1.06rem;
+  color: color-mix(in srgb, var(--color-on-panel) 93%, transparent);
+}
+.compact h1 {
+  font-size: clamp(2.1rem, 3.6vw, 3.1rem);
+}
+.compact p {
+  max-width: min(46ch, 52%);
+  margin-top: 0.55rem;
+  font-size: 1rem;
+}
+.mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+.word {
+  display: inline-block;
+}
+@media (max-width: 760px) {
+  .block {
+    left: 20px;
+    right: 20px;
+    top: 78px;
+  }
+  .block h1 {
+    font-size: 2.35rem;
+  }
+  .block p {
+    max-width: none;
+    font-size: 1rem;
+  }
+}

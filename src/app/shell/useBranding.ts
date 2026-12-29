@@ -1,0 +1,33 @@
+import { useLayoutEffect } from "react";
+import { needsEdge, textColourOn } from "@/domain/branding";
+import type { Company } from "@/domain/types";
+
+const VARIABLES = ["--brand", "--on-brand", "--brand-edge", "--brand-2"] as const;
+
+/** Applies a company's two colours. With no company, the WorkWell colours in tokens.css apply. */
+export function useBranding(company: Company | null): void {
+  const primary = company?.primaryColor;
+  const highlight = company?.highlightColor;
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const dark = window.matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => {
+      for (const name of VARIABLES) root.style.removeProperty(name);
+      const computed = getComputedStyle(root);
+      const brand = primary ?? computed.getPropertyValue("--color-primary").trim();
+      const surface = computed.getPropertyValue("--color-surface").trim();
+      if (primary && highlight) {
+        root.style.setProperty("--brand", primary);
+        root.style.setProperty("--on-brand", textColourOn(primary));
+        root.style.setProperty("--brand-2", highlight);
+      }
+      if (/^#[\da-f]{6}$/i.test(brand) && needsEdge(brand, surface))
+        root.style.setProperty("--brand-edge", "var(--color-border-strong)");
+    };
+    apply();
+    dark.addEventListener("change", apply);
+    return () => {
+      dark.removeEventListener("change", apply);
+    };
+  }, [primary, highlight]);
+}

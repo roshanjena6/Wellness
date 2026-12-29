@@ -1,0 +1,143 @@
+/* Element defaults and a few derived values. Colours are defined in tokens.css. */
+:root {
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  --color-link: var(--color-secondary);
+  --color-choice: var(--color-primary);
+  --color-on-choice: var(--color-on-panel);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-link: var(--color-accent);
+    --color-choice: var(--color-accent);
+    --color-on-choice: var(--color-on-accent);
+  }
+}
+:root[data-theme="dark"] {
+  --color-link: var(--color-accent);
+  --color-choice: var(--color-accent);
+  --color-on-choice: var(--color-on-accent);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font:
+    400 1rem/1.55 "Mona Sans Variable",
+    system-ui,
+    "Segoe UI",
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3 {
+  margin: 0;
+  text-wrap: balance;
+  letter-spacing: -0.022em;
+}
+h2 {
+  font-size: 1.4rem;
+  font-weight: 640;
+  font-stretch: 108%;
+  line-height: 1.2;
+}
+h3 {
+  font-size: 1.06rem;
+  font-weight: 620;
+  line-height: 1.3;
+}
+p {
+  margin: 0.4rem 0;
+  max-width: 64ch;
+}
+a {
+  color: var(--color-link);
+  font-weight: 580;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 1rem 0;
+  min-width: 0;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+th,
+td {
+  text-align: left;
+  padding: 0.85rem 1rem 0.85rem 0;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
+  font-size: 0.95rem;
+}
+tr:last-child > * {
+  border-bottom: 0;
+}
+thead th {
+  font-weight: 600;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  font-size: 0.88rem;
+}
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Text helpers used across pages. */
+.muted {
+  color: var(--color-text-muted);
+}
+.small {
+  font-size: 0.9rem;
+}
+.figure {
+  font-size: 3.5rem;
+  font-weight: 660;
+  font-stretch: 118%;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+.figure-small {
+  font-size: 2.3rem;
+}
+@media (max-width: 760px) {
+  .figure:not(.figure-small) {
+    font-size: 2.9rem;
+  }
+}

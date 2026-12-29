@@ -1,0 +1,17 @@
+.picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.table {
+  fill: var(--color-surface-alt);
+}
+.plate {
+  fill: var(--color-surface);
+  stroke: var(--color-border);
+  stroke-width: 1.5;
+}
+.well {
+  fill: var(--color-track);
+}

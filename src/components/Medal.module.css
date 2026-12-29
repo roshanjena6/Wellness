@@ -1,0 +1,24 @@
+.medal {
+  width: 84px;
+  height: 84px;
+  fill: none;
+  stroke: var(--color-text-muted);
+}
+.medal circle {
+  stroke-width: 2;
+  stroke-dasharray: 4 6;
+}
+.medal path {
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.earned circle {
+  fill: var(--color-accent);
+  stroke: var(--chart-edge);
+  stroke-width: 5;
+  stroke-dasharray: none;
+}
+.earned path {
+  stroke: var(--color-on-accent);
+}

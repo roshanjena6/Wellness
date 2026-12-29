@@ -1,0 +1,53 @@
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  margin: 0.9rem 0;
+}
+.pictures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+}
+.pictures > div {
+  height: 150px;
+  overflow: hidden;
+  border-radius: 14px;
+}
+.icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 1.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.icons li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.logos {
+  display: grid;
+  gap: 16px;
+  width: 210px;
+}
+.gauges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  align-items: center;
+}
+.gauges > div {
+  flex: 1 1 200px;
+}
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.list li {
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--color-border);
+}

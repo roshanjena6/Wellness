@@ -8,7 +8,7 @@ Mobile-first wellness web app for Australian shift workers. This project rebuild
 Everything runs and saves in the browser. There is no server, database or API yet.
 
 ## Status
-Nothing is built yet: the repo holds only `docs/` and `reference/`. The folders and commands below are the target, created in Phase 1. Work follows the phases in `docs/BUILD-PROMPTS.md`, one at a time. Update this section as phases finish.
+Phase 1 is done: tooling, styles, shared components, the shell with the sky header, and placeholder pages for every route. `/dev/components` (development only) shows every component. Until Phases 2 and 3, `src/app/shell/previewSession.ts` stands in for the data, session and clock. Work follows the phases in `docs/BUILD-PROMPTS.md`, one at a time. Update this section as phases finish.
 
 ## Read before coding
 - `docs/REQUIREMENTS.md`: every screen, rule, message and acceptance check

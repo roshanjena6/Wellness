@@ -1,0 +1,100 @@
+.controls {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 18px;
+}
+.controls .control {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid color-mix(in srgb, var(--color-on-panel) 26%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--night-ink) 50%, transparent);
+  color: var(--color-on-panel);
+  font-size: 0.9rem;
+  font-weight: 560;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.controls .control:hover {
+  border-color: var(--color-on-panel);
+  background: color-mix(in srgb, var(--night-ink) 68%, transparent);
+}
+.now {
+  margin: 0 4px 0 8px;
+  font-size: 0.9rem;
+  font-weight: 540;
+  white-space: nowrap;
+}
+.controls .square {
+  position: relative;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  padding: 0;
+}
+.controls .account,
+.controls .account:hover {
+  border-color: transparent;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: 0.82rem;
+  font-weight: 680;
+}
+.count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.panel {
+  padding: 20px;
+}
+@media (min-width: 761px) {
+  .panel {
+    width: 330px;
+    border-radius: 18px;
+  }
+}
+/* These buttons keep their size. The role and company names shorten instead. */
+.controls .skip,
+.controls .demo {
+  flex: none;
+}
+@media (max-width: 1340px) {
+  .now {
+    display: none;
+  }
+}
+/* The Demo panel has the +6 hours button too. */
+@media (max-width: 900px) {
+  .controls .skip,
+  .demo span {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .controls {
+    justify-content: flex-start;
+    gap: 6px;
+    padding: 12px;
+  }
+}
