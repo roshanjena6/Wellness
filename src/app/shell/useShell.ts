@@ -1,7 +1,21 @@
 import type { SkyDay } from "@/components/sky/geometry";
-import { formatClock, formatMinutes, HOUR, minutesOf, toLocalTime, wellnessDayOf, type LocalTime } from "@/domain/time";
+import { useClockStore } from "@/data/stores/clockStore";
+import { useDataStore } from "@/data/stores/dataStore";
+import { useSessionStore } from "@/data/stores/sessionStore";
+import { unreadCount } from "@/domain/notifications";
+import { companiesFor } from "@/domain/permissions";
+import { profileIdFor } from "@/domain/profiles";
+import {
+  formatClock,
+  formatMinutes,
+  HOUR,
+  minutesOf,
+  toLocalTime,
+  wellnessDayOf,
+  zoneFor,
+  type LocalTime,
+} from "@/domain/time";
 import type { Company, EmployeeProfile, IsoInstant, Role, TimeZoneName, WellnessDay } from "@/domain/types";
-import { previewData, usePreviewSession } from "./previewSession";
 
 export interface Shell {
   role: Role;
@@ -21,19 +35,24 @@ export interface Shell {
 
 /** Everything the frame around the pages needs to know. */
 export function useShell(): Shell {
-  const { role, companyId, clock } = usePreviewSession();
-  const company = previewData.companies.find((item) => item.id === companyId) ?? previewData.companies[0];
+  const data = useDataStore((state) => state.data);
+  const session = useSessionStore((state) => state.session);
+  const clock = useClockStore();
+  const person = data.people.find((item) => item.id === session?.personId) ?? null;
+  const role = session?.role ?? "employee";
+  const company = data.companies.find((item) => item.id === session?.companyId) ?? data.companies[0];
   if (!company) throw new Error("There are no companies");
-  const profile = role === "employee" ? (previewData.profiles[company.sampleProfileId ?? ""] ?? null) : null;
-  const zone = profile?.timeZone ?? (role === "company" ? company.timeZone : "Brisbane");
+  const profileId = person && role === "employee" ? profileIdFor(person, company) : null;
+  const profile = profileId ? (data.profiles[profileId] ?? null) : null;
+  const zone = zoneFor(role, company, profile);
   const local = toLocalTime(clock.now, zone);
   return {
     role,
-    roles: ["employee", "company", "coach", "super"],
+    roles: person?.roles ?? [],
     company,
-    companies: previewData.companies,
-    personName: "Demo Reviewer",
-    unread: 0,
+    companies: person ? companiesFor(person, role, data.companies) : [],
+    personName: person ? `${person.firstName} ${person.lastName}` : "",
+    unread: person ? unreadCount(data, profileId ?? person.id, clock.now) : 0,
     realTime: clock.useRealTime,
     zone,
     local,

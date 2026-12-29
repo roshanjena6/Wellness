@@ -1,11 +1,9 @@
 import type { EmployeeProfile } from "./types";
-import { minutesOf } from "./time";
+import { isWithin, minutesOf } from "./time";
 
 export function isOnShift(minuteOfDay: number, shift: EmployeeProfile["shift"]): boolean {
   if (!shift.enabled) return false;
-  const start = minutesOf(shift.start);
-  const end = minutesOf(shift.end);
-  return start < end ? minuteOfDay >= start && minuteOfDay < end : minuteOfDay >= start || minuteOfDay < end;
+  return isWithin(minuteOfDay, minutesOf(shift.start), minutesOf(shift.end));
 }
 
 /** "You’re on shift, Jordan" */

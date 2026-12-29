@@ -77,6 +77,7 @@ export interface EmployeeProfile {
   foodLog: FoodEntry[]; workoutLog: WorkoutEntry[]; customFoods: Food[];
   programId: Id | null; programPaused: boolean; mealPlans: MealPlan[]; favouritePlanIds: Id[];
   joinedChallengeIds: Id[]; badges: Record<Id, IsoInstant>;
+  badgesInitialised: boolean; // false until the first check, which awards quietly
   inCommunity: boolean; showOnLeaderboards: boolean;
   calculator: CalculatorInput; target: EnergyTarget | null;
   preferences: NotificationPreferences; quietHours: { from: ClockTime; until: ClockTime };
@@ -118,11 +119,12 @@ export interface Announcement { id: Id; title: string; body: string; sentAt: Iso
 export interface AuditEntry { id: Id; at: IsoInstant; companyId: Id | null; actor: string; action: string }
 
 export interface AppData {
-  schemaVersion: 1;
+  schemaVersion: 2;
   companies: Company[]; people: Person[]; profiles: Record<Id, EmployeeProfile>;
   exercises: Exercise[]; programs: Program[]; recipes: Recipe[]; mealPlans: MealPlan[];
   challenges: Challenge[]; badges: Badge[]; posts: Post[]; supportedPostIds: Record<Id, Id[]>;
-  communitySuspensions: Record<Id, string>; documents: LibraryDocument[];
+  communitySuspensions: Record<string, string>; // suspensionKey() in community.ts to display name
+  documents: LibraryDocument[];
   notifications: Record<Id, AppNotification[]>; // key: profile id for employees, person id for admins
   demoInbox: DemoEmail[]; announcements: Announcement[]; audit: AuditEntry[];
 }

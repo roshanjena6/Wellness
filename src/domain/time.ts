@@ -1,4 +1,4 @@
-import type { ClockTime, IsoInstant, TimeZoneName, WellnessDay } from "./types";
+import type { ClockTime, Company, EmployeeProfile, IsoInstant, Role, TimeZoneName, WellnessDay } from "./types";
 
 const MINUTE = 60_000;
 export const HOUR = 60 * MINUTE;
@@ -69,3 +69,57 @@ export function weekdayOf(day: WellnessDay): string {
 
 export const addHours = (instant: IsoInstant, hours: number): IsoInstant =>
   new Date(Date.parse(instant) + hours * HOUR).toISOString();
+
+/** True from the first minute up to, but not including, the last. Can pass midnight. The same time twice is a full day. */
+export const isWithin = (minuteOfDay: number, from: number, until: number): boolean =>
+  from < until ? minuteOfDay >= from && minuteOfDay < until : minuteOfDay >= from || minuteOfDay < until;
+
+/** The UTC instant at which clocks in the zone show this reading. Right on both sides of daylight saving. */
+export function toInstant(epoch: number, zone: TimeZoneName): IsoInstant {
+  const offsetAt = (time: number) =>
+    toLocalTime(new Date(time).toISOString(), zone).epoch - Math.floor(time / MINUTE) * MINUTE;
+  const guess = epoch - offsetAt(epoch);
+  return new Date(epoch - offsetAt(guess)).toISOString();
+}
+
+/** The same time of day, some days earlier. */
+export const daysBefore = (instant: IsoInstant, days: number, zone: TimeZoneName): IsoInstant =>
+  days === 0 ? instant : toInstant(toLocalTime(instant, zone).epoch - days * DAY, zone);
+
+/** The next instant at which clocks in the zone show this time. */
+export function nextTimeAt(clock: ClockTime, now: IsoInstant, zone: TimeZoneName): IsoInstant {
+  const local = toLocalTime(now, zone);
+  const today = local.epoch - local.minuteOfDay * MINUTE + minutesOf(clock) * MINUTE;
+  return toInstant(today > local.epoch ? today : today + DAY, zone);
+}
+
+const dayNumber = (day: WellnessDay): number => Date.parse(`${day}T00:00:00Z`) / DAY;
+
+export const addDays = (day: WellnessDay, days: number): WellnessDay =>
+  new Date((dayNumber(day) + days) * DAY).toISOString().slice(0, 10);
+
+/** Whole days from one to the other. Negative when `to` is earlier. */
+export const daysBetween = (from: WellnessDay, to: WellnessDay): number => dayNumber(to) - dayNumber(from);
+
+/** "Thu 31 Dec" */
+export const formatDay = (day: WellnessDay): string => formatDate({ epoch: dayNumber(day) * DAY, minuteOfDay: 0 }, true);
+
+/** Which clock a role reads: the employee's own, the company's, or Brisbane. */
+export function zoneFor(
+  role: Role,
+  company: Pick<Company, "timeZone"> | null,
+  profile: Pick<EmployeeProfile, "timeZone"> | null,
+): TimeZoneName {
+  if (role === "employee" && profile) return profile.timeZone;
+  return (role === "company" && company?.timeZone) || "Brisbane";
+}
+
+/** Logging now, or for an earlier wellness day: the entry keeps its time of day and stores the chosen day. */
+export function logTimes(
+  now: IsoInstant,
+  profile: Pick<EmployeeProfile, "timeZone" | "dayStart">,
+  daysBack = 0,
+): { loggedAt: IsoInstant; wellnessDay: WellnessDay } {
+  const today = wellnessDayOf(toLocalTime(now, profile.timeZone), profile.dayStart);
+  return { loggedAt: daysBefore(now, daysBack, profile.timeZone), wellnessDay: addDays(today, -daysBack) };
+}

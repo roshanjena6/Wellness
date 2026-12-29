@@ -5,7 +5,6 @@ import { Sky } from "@/components/sky/Sky";
 import { isSignedOutPath, roleOfPath } from "../navigation";
 import { HeaderControls } from "./HeaderControls";
 import { PageTitle } from "./PageTitle";
-import { startRealClock } from "./previewSession";
 import { SideMenu } from "./SideMenu";
 import { useBranding } from "./useBranding";
 import { useMenuCollapsed } from "./useMenuCollapsed";
@@ -23,7 +22,6 @@ export function Shell() {
   const showsCompany = shell.role === "employee" || shell.role === "company" || pathname === "/platform/people";
 
   useBranding(showsCompany && !signedOut ? shell.company : null);
-  useEffect(startRealClock, []);
   usePageChange(pathname);
   useNewDayMessage(shell.wellnessDay);
 

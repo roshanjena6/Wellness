@@ -3,13 +3,14 @@ import { Button, ButtonLink } from "@/components/Button";
 import { Dropdown } from "@/components/Dropdown";
 import { Switch } from "@/components/Switch";
 import { useIsPhone } from "@/components/useIsPhone";
+import { moveClock, setRealTime } from "@/data/stores/clockStore";
 import { formatDate, formatMinutes } from "@/domain/time";
 import { companyOptions } from "./HeaderControls";
-import { moveClock, setCompany, setRealTime } from "./previewSession";
+import { setCompany } from "./previewSession";
 import type { Shell } from "./useShell";
 import styles from "./DemoPanel.module.css";
 
-/** Phase 3 adds the account switch, chart data and Reset demo, once there is data for them to act on. */
+/** Phase 3 adds the account switch, chart data and Reset demo, with the sign-in they belong to. */
 export function DemoPanel({
   shell,
   showsCompany,

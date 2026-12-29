@@ -4,13 +4,14 @@ import { Dropdown, type DropdownOption } from "@/components/Dropdown";
 import { Icon, type IconName } from "@/components/Icon";
 import { Popover } from "@/components/Popover";
 import { useIsPhone } from "@/components/useIsPhone";
+import { moveClock } from "@/data/stores/clockStore";
 import { initialsOf } from "@/domain/branding";
 import { formatDate, formatMinutes } from "@/domain/time";
 import type { Company, Role } from "@/domain/types";
 import { showDemo } from "../config";
 import { firstPageOf, roleNames } from "../navigation";
 import { DemoPanel } from "./DemoPanel";
-import { moveClock, setCompany, setRole } from "./previewSession";
+import { setCompany, setRole } from "./previewSession";
 import type { Shell } from "./useShell";
 import styles from "./HeaderControls.module.css";
 

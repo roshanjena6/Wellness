@@ -8,7 +8,7 @@ Mobile-first wellness web app for Australian shift workers. This project rebuild
 Everything runs and saves in the browser. There is no server, database or API yet.
 
 ## Status
-Phase 1 is done: tooling, styles, shared components, the shell with the sky header, and placeholder pages for every route. `/dev/components` (development only) shows every component. Until Phases 2 and 3, `src/app/shell/previewSession.ts` stands in for the data, session and clock. Work follows the phases in `docs/BUILD-PROMPTS.md`, one at a time. Update this section as phases finish.
+Phases 1 and 2 are done: tooling, styles, shared components, the shell and placeholder pages, then every rule in `src/domain`, saving in `src/data` and the stores in `src/data/stores`. `/dev/components` (development only) shows every component. Until Phase 3, `src/app/shell/previewSession.ts` signs in the Demo Reviewer. Work follows the phases in `docs/BUILD-PROMPTS.md`, one at a time. Update this section as phases finish.
 
 ## Read before coding
 - `docs/REQUIREMENTS.md`: every screen, rule, message and acceptance check
@@ -42,6 +42,11 @@ No Tailwind, no UI component library, no CSS-in-JS. Styles are CSS Modules that 
 8. A feature is done only when its logic, saving, validation, permission check, loading, empty and error states, phone layout and tests all work. Never leave a button that does nothing.
 9. No `any`, no `dangerouslySetInnerHTML`, no `alert`, `confirm` or `prompt`.
 10. Interface text: plain, sentence case, Australian spelling, curly quotes. Use the wording in the documents.
+
+## Data flow
+- Services read with `getData()` and change with `updateData(change)` (`src/data/stores/dataStore.ts`). It saves by itself. `change` returns a new object and never edits the old one.
+- Services call `authorise(currentViewer(), action, companies, target)` first, then return a `Result` (`src/domain/result.ts`).
+- `src/domain/types.ts` is ahead of `reference/types.ts`. A change to `AppData` needs a new `schemaVersion`, a step in `src/data/migrations.ts` and a line in `src/data/appDataCheck.ts`.
 
 ## Folders
 ```
