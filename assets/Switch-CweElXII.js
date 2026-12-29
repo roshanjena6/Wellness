@@ -1,0 +1,1 @@
+import{f as e}from"./root-D2JgkXR4.js";var t={label:`_label_1e1ar_1`,input:`_input_1e1ar_9`},n=e();function r({children:e,...r}){return n.jsxs(`label`,{className:t.label,children:[n.jsx(`input`,{type:`checkbox`,role:`switch`,className:t.input,...r}),e]})}export{r as t};

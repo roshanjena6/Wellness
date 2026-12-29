@@ -1,0 +1,1 @@
+import{a as e}from"./store-XeyUAJs6.js";import{f as t}from"./root-D2JgkXR4.js";var n=t(),r=({href:t,children:r})=>n.jsx(`a`,{href:t,target:`_blank`,rel:`noopener noreferrer`,onClick:t=>{navigator.onLine||(t.preventDefault(),e({title:`You’re offline`,message:`This opens when you’re connected.`}))},children:r});export{r as t};

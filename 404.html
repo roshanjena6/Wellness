@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <title>WorkWell</title>
+    <meta name="description" content="Wellness that fits around your shift." />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#173F35" data-scheme="light" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0B1613" data-scheme="dark" media="(prefers-color-scheme: dark)" />
+    <meta name="apple-mobile-web-app-title" content="WorkWell" />
+    <script>
+      // A chosen theme goes on before anything is drawn, so a dark page never flashes white. themeStore.ts does the rest.
+      try {
+        const { theme } = JSON.parse(localStorage.getItem("workwell:ui")) ?? {};
+        if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
+    <link rel="manifest" href="/Wellness/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/Wellness/icons/apple-touch-icon-180.png" />
+    <link rel="icon" type="image/svg+xml" href="/Wellness/favicon.svg" />
+    <script type="module" crossorigin src="/Wellness/assets/index-Bn8tkse5.js"></script>
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/rolldown-runtime-BLXQ4ufn.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/add-dom-event-ceG2xJuO.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/root-D2JgkXR4.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/react-dom-C_Bb6K3Q.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/early-press-oZKr2ubK.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/Panel-DNU-8ge6.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/Button-CtJIyItu.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/AnimatePresence-vFONwKjP.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/use-reduced-motion-BO-fyGf6.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/store-XeyUAJs6.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/Medal-V2897zSo.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/VisuallyHidden-CP72MixA.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/id-CDIzPTtz.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/notifications-CGHfwtt1.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/groups-DCn4_kfq.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/people-CVYh8Q5R.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/badges-rLWy9tvh.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/service-B-DdwuBl.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/animate-COJsFMlT.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/installStore-B2a9zFIO.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/pageHeader-AChQWtOK.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/useIsPhone-CaA5WXmu.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/InfoNote-BsOGbtk6.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/useShell-B2wMXHdp.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/illustration-palette-NFSVLTKU.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/Avatar-DFeB58C4.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/ItemList--dAJRGlX.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/DemoInbox-BfycLBjd.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/SignedOutPage-IyYzzQHt.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/Field.module-CLrwDP0N.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/Field-CwL8BuoG.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/useForm-BxOcmL50.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/use-transform-D20bji2U.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/as-number-DI4jcWXH.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/branding-0owUdnzD.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/Switch-CweElXII.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/uiPreferences-CII8A2Fe.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/chartDataStore-0FsyHWET.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/themeStore-BUSqdduq.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/useBranding-DNLTWEIJ.js">
+    <link rel="modulepreload" crossorigin href="/Wellness/assets/Tabs-DBnbDA3D.js">
+    <link rel="stylesheet" crossorigin href="/Wellness/assets/Panel-R0NDGye6.css">
+    <link rel="stylesheet" crossorigin href="/Wellness/assets/Button-D4akEoJy.css">
+    <link rel="stylesheet" crossorigin href="/Wellness/assets/Medal-CCtyrIV4.css">
+    <link rel="stylesheet" crossorigin href="/Wellness/assets/VisuallyHidden-CHcFEn0y.css">
+    <link rel="stylesheet" crossorigin href="/Wellness/assets/installStore-BmtRIiSj.css">
+    <link rel="stylesheet" crossorigin href="/Wellness/assets/InfoNote-C6XsiDeh.css">
+    <link rel="stylesheet" crossorigin href="/Wellness/assets/Avatar-DVxcZpsc.css">
+    <link rel="stylesheet" crossorigin href="/Wellness/assets/ItemList-Byx-oRUD.css">
+    <link rel="stylesheet" crossorigin href="/Wellness/assets/SignedOutPage-DvQH7hSM.css">
+    <link rel="stylesheet" crossorigin href="/Wellness/assets/Field-BhqOqFTS.css">
+    <link rel="stylesheet" crossorigin href="/Wellness/assets/Switch-CFVGihlr.css">
+    <link rel="stylesheet" crossorigin href="/Wellness/assets/useBranding-CFpq0cvT.css">
+    <link rel="stylesheet" crossorigin href="/Wellness/assets/Tabs-mQ1rQ5_h.css">
+    <link rel="stylesheet" crossorigin href="/Wellness/assets/index-CYVXWwAz.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

@@ -1,0 +1,1 @@
+import{f as e}from"./root-D2JgkXR4.js";var t={hidden:`_hidden_1a9k9_1`},n=e(),r=({children:e})=>n.jsx(`span`,{className:t.hidden,children:e});export{r as t};

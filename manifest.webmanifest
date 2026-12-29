@@ -1,0 +1,76 @@
+{
+  "name": "WorkWell",
+  "short_name": "WorkWell",
+  "description": "Wellness that fits around your shift.",
+  "lang": "en-AU",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#173F35",
+  "theme_color": "#173F35",
+  "categories": [
+    "health",
+    "fitness",
+    "lifestyle"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Log food",
+      "url": "eat/log",
+      "icons": [
+        {
+          "src": "icons/shortcut-food-96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Log a workout",
+      "url": "train/program",
+      "icons": [
+        {
+          "src": "icons/shortcut-workout-96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "screenshots/phone.png",
+      "sizes": "1170x2532",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Today on a phone"
+    },
+    {
+      "src": "screenshots/desktop.png",
+      "sizes": "1360x900",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Today on a computer"
+    }
+  ]
+}

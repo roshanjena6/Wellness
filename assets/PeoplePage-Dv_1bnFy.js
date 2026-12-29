@@ -1,0 +1,1 @@
+export{t as PeoplePage}from"./PeoplePage-BIwOxvd_.js";

@@ -1,0 +1,1 @@
+import{t}from"./illustration-palette-NFSVLTKU.js";import{f as e}from"./root-D2JgkXR4.js";var n={avatar:`_avatar_dyws3_1`},r=e();function i({name:e}){let i=0;for(let t of e)i=(i*31+t.charCodeAt(0))%997;return r.jsx(`span`,{className:n.avatar,style:{background:t[i%t.length]},"aria-hidden":`true`,children:e.charAt(0)||`?`})}export{i as t};

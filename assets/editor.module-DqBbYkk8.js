@@ -1,0 +1,1 @@
+var e={area:`_area_nah0c_2`,title:`_title_nah0c_5`};export{e as t};
