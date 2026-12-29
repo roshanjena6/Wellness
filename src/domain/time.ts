@@ -42,6 +42,8 @@ export function minutesOf(clock: ClockTime): number {
   return hours * 60 + minutes;
 }
 
+export const isClockTime = (value: string): value is ClockTime => /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+
 /** "1:20 am" */
 export function formatMinutes(minuteOfDay: number): string {
   const total = ((Math.round(minuteOfDay) % 1440) + 1440) % 1440;

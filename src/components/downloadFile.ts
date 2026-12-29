@@ -1,6 +1,6 @@
-/** Saves text as a file on the person's device. */
-export function downloadFile(fileName: string, content: string, type = "application/json"): void {
-  const url = URL.createObjectURL(new Blob([content], { type }));
+/** Saves text or a file on the person's device. */
+export function downloadFile(fileName: string, content: string | Blob, type = "application/json"): void {
+  const url = URL.createObjectURL(typeof content === "string" ? new Blob([content], { type }) : content);
   const link = document.createElement("a");
   link.href = url;
   link.download = fileName;

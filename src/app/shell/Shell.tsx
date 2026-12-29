@@ -3,7 +3,7 @@ import { Outlet, useLocation } from "react-router";
 import { clearErrorsOnPageChange, showSuccess } from "@/components/messages/store";
 import { Sky } from "@/components/sky/Sky";
 import { useDataStore } from "@/data/stores/dataStore";
-import type { Id, WellnessDay } from "@/domain/types";
+import type { EmployeeProfile, WellnessDay } from "@/domain/types";
 import { isSignedOutPath } from "../navigation";
 import { HeaderControls } from "./HeaderControls";
 import { PageTitle } from "./PageTitle";
@@ -26,7 +26,7 @@ export function Shell() {
 
   useBranding(showsCompany && !signedOut ? shell.company : null);
   usePageChange(pathname);
-  useNewDayMessage(shell.profile?.id ?? null, shell.wellnessDay);
+  useNewDayMessage(shell.profile, shell.wellnessDay);
 
   return (
     <div className={[styles.app, signedOut ? styles.signedOut : "", collapsed ? styles.collapsed : ""].join(" ")}>
@@ -64,13 +64,15 @@ function usePageChange(pathname: string) {
   }, [pathname]);
 }
 
-function useNewDayMessage(profileId: Id | null, wellnessDay: WellnessDay | null) {
-  const previous = useRef({ profileId, wellnessDay });
+function useNewDayMessage(profile: EmployeeProfile | null, wellnessDay: WellnessDay | null) {
+  // Another person's day, or choosing a new start time or time zone, isn't a new day.
+  const clock = profile && `${profile.id} ${profile.dayStart} ${profile.timeZone}`;
+  const previous = useRef({ clock, wellnessDay });
   useEffect(() => {
     const before = previous.current;
-    previous.current = { profileId, wellnessDay };
-    // Another person's day, or going back on Reset demo, isn't a new day.
-    if (wellnessDay && before.wellnessDay && before.profileId === profileId && wellnessDay > before.wellnessDay)
+    previous.current = { clock, wellnessDay };
+    // Going back, on Reset demo, isn't a new day either.
+    if (wellnessDay && before.wellnessDay && before.clock === clock && wellnessDay > before.wellnessDay)
       showSuccess("A new wellness day has started");
-  }, [profileId, wellnessDay]);
+  }, [clock, wellnessDay]);
 }

@@ -1,0 +1,72 @@
+.presets {
+  margin-top: 0.4rem;
+}
+.quiet {
+  max-width: 340px;
+}
+.strip {
+  margin: 1.4rem 0 0.2rem;
+}
+.track {
+  position: relative;
+  height: 84px;
+  border-radius: 14px;
+  background: var(--color-track);
+  overflow: hidden;
+}
+.block {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  padding: 0.55rem 0.75rem;
+  font-weight: 620;
+  font-size: 0.92rem;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.sleep {
+  background: var(--color-sleep);
+  color: var(--color-on-sleep);
+}
+.shift {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.shift::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 15px;
+  height: 11px;
+  background: var(--color-tape);
+  border-block: 2px solid var(--color-on-panel);
+}
+.now {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--color-error);
+}
+.hours {
+  position: relative;
+  height: 1.7rem;
+  margin-top: 0.3rem;
+  font-size: 0.84rem;
+  color: var(--color-text-muted);
+}
+.hours span {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.hours span:first-child {
+  transform: none;
+}
+.hours span:last-child {
+  transform: translateX(-100%);
+}
+@media (max-width: 760px) {
+  .hours span:nth-child(even) {
+    display: none;
+  }
+}

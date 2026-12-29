@@ -60,6 +60,14 @@ function tabRoute({ title }: PageInfo, tab: TabInfo): RouteObject {
 /** Pages without tabs. The others show a placeholder until their phase. */
 const builtPages: Readonly<Record<string, LoadPage>> = {
   "/challenges": async () => (await import("@/features/challenges/ChallengesPage")).ChallengesPage,
+  "/you": async () => (await import("@/features/you/YouPage")).YouPage,
+  "/platform/moderation": async () => (await import("@/features/community/ModerationPage")).ModerationPage,
+};
+/** These write their own title or subtitle, from the person or company. */
+const ownTitlePages: Readonly<Record<string, LoadPage>> = {
+  "/today": async () => (await import("@/features/today/TodayPage")).TodayPage,
+  "/community": async () => (await import("@/features/community/CommunityPage")).CommunityPage,
+  "/documents": async () => (await import("@/features/documents/DocumentsPage")).DocumentsPage,
 };
 
 function roleRoute(info: PageInfo): RouteObject[] {
@@ -73,8 +81,8 @@ function roleRoute(info: PageInfo): RouteObject[] {
         children: pageTabs.map((tab) => tabRoute(info, tab)),
       },
     ];
-  // Today writes its own title, from the shift and the time.
-  if (info.path === "/today") return [page("/today", async () => (await import("@/features/today/TodayPage")).TodayPage)];
+  const loadWithTitle = ownTitlePages[info.path];
+  if (loadWithTitle) return [page(info.path, loadWithTitle)];
   const load = builtPages[info.path];
   if (!load) return [placeholder(info)];
   return [
