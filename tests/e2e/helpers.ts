@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
-import { expect, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
 import type { AppData, Role } from "../../src/domain/types";
 
 export const PASSWORD = "Shift2026!";
@@ -63,3 +64,46 @@ export const chartData = async (page: Page, choice: RegExp) => {
   await page.getByRole("option", { name: choice }).click();
   await page.keyboard.press("Escape");
 };
+
+export const main = (page: Page) => page.getByRole("main");
+/** What the app has saved in the browser. */
+export const saved = async (page: Page): Promise<AppData> => {
+  await page.waitForTimeout(500); // Saving waits 300 ms.
+  return page.evaluate(() => JSON.parse(localStorage.getItem("workwell:data") ?? "{}") as unknown) as Promise<AppData>;
+};
+
+/** Checks one page for sideways scrolling at every width, and for accessibility in light and dark. */
+export function checkLayout(role: Role, path: string, ready: (page: Page) => Promise<void> = async () => undefined): void {
+  test(`${path} never scrolls sideways`, async ({ page }) => {
+    await startSignedIn(page, role);
+    for (const width of [360, 390, 768, 1024]) {
+      await page.setViewportSize({ width, height: 844 });
+      await open(page, path);
+      await ready(page);
+      const extra = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(extra, `${width}px`).toBeLessThanOrEqual(0);
+    }
+  });
+  for (const colorScheme of ["light", "dark"] as const)
+    test(`${path} passes accessibility checks in ${colorScheme}`, async ({ page }) => {
+      await startSignedIn(page, role);
+      await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+      for (const width of [1360, 390]) {
+        await page.setViewportSize({ width, height: 900 });
+        await open(page, path);
+        await ready(page);
+        // The panels fade in even with reduced motion.
+        await page.waitForTimeout(1200);
+        if (process.env["SHOTS"])
+          await page.screenshot({
+            path: `${process.env["SHOTS"]}/${path.replace(/\W/g, "")}-${colorScheme}-${width}.png`,
+            fullPage: true,
+          });
+        const { violations } = await new AxeBuilder({ page }).analyze();
+        const found = violations.map(({ id, nodes }) => `${id}: ${nodes.map((node) => node.target.join(" ")).join(", ")}`);
+        expect.soft(found, `${width}px`).toEqual([]);
+      }
+    });
+}

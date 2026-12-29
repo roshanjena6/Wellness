@@ -185,7 +185,7 @@ function ExerciseRow({
             <ExerciseFigure exerciseId={id} name={name} size="large" />
             <div>
               <p>{exercise.instructions}</p>
-              <p className="muted">{exercise.safety}</p>
+              {exercise.safety && <p className="muted">{exercise.safety}</p>}
               <VideoLink exercise={exercise} />
             </div>
           </div>

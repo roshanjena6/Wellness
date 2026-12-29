@@ -1,4 +1,5 @@
 import { isGoalFinished } from "./challenges";
+import { newId } from "./id";
 import { notifyProfile } from "./notifications";
 import { changeProfile } from "./profiles";
 import { refuse, type Result } from "./result";
@@ -58,7 +59,7 @@ export function awardBadges(data: AppData, profileId: Id, now: IsoInstant): { da
   return { data: next, celebrate: earned };
 }
 
-type NewBadge = Pick<Badge, "name" | "rule" | "threshold">;
+export type NewBadge = Pick<Badge, "name" | "rule" | "threshold">;
 export function checkBadge({ name, threshold }: NewBadge, badges: readonly Badge[]): Result {
   if (!name.trim() || !Number.isInteger(threshold) || threshold < 1)
     return refuse("Add a name and a number", undefined, name.trim() ? "threshold" : "name");
@@ -66,3 +67,24 @@ export function checkBadge({ name, threshold }: NewBadge, badges: readonly Badge
     return refuse("That name is already used", undefined, "name");
   return { ok: true };
 }
+
+const icons: Record<Badge["rule"], Badge["icon"]> = { workout: 0, streak: 1, food: 2, goal: 3, post: 4 };
+function describeBadge({ rule, threshold }: Pick<Badge, "rule" | "threshold">): string {
+  const some = (noun: string) => `${threshold} ${noun}${threshold === 1 ? "" : "s"}`;
+  return {
+    workout: `Log a workout on ${some("wellness day")}`,
+    streak: `Log a workout ${some("wellness day")} in a row`,
+    food: `Log food on ${some("wellness day")}`,
+    goal: `Complete ${some("personal challenge")}`,
+    post: `Publish ${some("post")}`,
+  }[rule];
+}
+export const createBadge = ({ name, rule, threshold }: NewBadge): Badge => ({
+  id: newId(),
+  name: name.trim(),
+  description: describeBadge({ rule, threshold }),
+  rule,
+  threshold,
+  icon: icons[rule],
+  visible: true,
+});

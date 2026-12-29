@@ -9,6 +9,15 @@ export function monthName(month: number, full = false): string {
   return full ? `${name} ${key.slice(0, 4)}` : name;
 }
 
+/** Names for the axis, and in full for the tooltip and table. The last month is still going. */
+export function monthLabels(from: number, count: number): { labels: string[]; fullLabels: string[] } {
+  const months = Array.from({ length: count }, (_, index) => from + index);
+  return {
+    labels: months.map((month) => monthName(month)),
+    fullLabels: months.map((month, index) => `${monthName(month, true)}${index === count - 1 ? " to date" : ""}`),
+  };
+}
+
 /** The change on a KPI card. Rates compare the rounded figures, so the change agrees with the numbers on screen. */
 export function changeText(
   now: number | null,

@@ -8,7 +8,7 @@ Mobile-first wellness web app for Australian shift workers. This project rebuild
 Everything runs and saves in the browser. There is no server, database or API yet.
 
 ## Status
-Phases 1 to 8 are done: tooling, styles, shared components and the shell; every rule in `src/domain`, saving in `src/data` and the stores in `src/data/stores`; then sign-in, session checks, guards, the Demo panel, Your account and Notifications; then Train and Eat; then the charts, Today, Challenges and badges; then Community, Moderation, Documents, and Shift and preferences; then every Company admin page. Other pages are placeholders until their phase. `/dev/components` (development only) shows every component. Work follows the phases in `docs/BUILD-PROMPTS.md`, one at a time. Update this section as phases finish.
+Phases 1 to 9 are done: tooling, styles, shared components and the shell; every rule in `src/domain`, saving in `src/data` and the stores in `src/data/stores`; then sign-in, session checks, guards, the Demo panel, Your account and Notifications; then Train and Eat; then the charts, Today, Challenges and badges; then Community, Moderation, Documents, and Shift and preferences; then every Company admin page; then the Coach pages and the rest of the Platform admin pages. Every page is built. Phase 10 makes the app installable. `/dev/components` (development only) shows every component. Work follows the phases in `docs/BUILD-PROMPTS.md`, one at a time. Update this section as phases finish.
 
 ## Read before coding
 - `docs/REQUIREMENTS.md`: every screen, rule, message and acceptance check
@@ -51,7 +51,9 @@ No Tailwind, no UI component library, no CSS-in-JS. Styles are CSS Modules that 
 - `src/features/auth/service.ts` owns the session. `checkSessionNow()` runs on every change, click and key press: it signs out or moves the person, creates their first profile and sends reminders. When an action changes both the session and the data, do both in the same step.
 - `ownProfile(action)` (`src/features/ownProfile.ts`) checks permission and finds the employee’s own profile. Every service that changes wellness data starts with it.
 - Admin services start with `companyAdmin(action)` for the chosen company, or `publisher(action)` for what goes to one company or, from a Platform admin, to everyone (`src/features/admin.ts`). They change data with `changeAndRecord`, which also writes the audit entry.
-- The People, Announcements, Challenges and Documents admin pages, and `AuditTable`, already work for a Platform admin. Phase 9 only needs their routes, badges and the subtitle on People.
+- What every company shares (content, badges) and the companies themselves start with `platformWide(action)` in the same file. Record it with scope "all", or with the company’s id when it is about one company.
+- The People, Announcements, Challenges and Documents admin pages, and `AuditTable`, serve both the Company admin and the Platform admin.
+- Report pages ask through `useAnalytics` and share `src/features/reports/parts.tsx`. Overview shows fewer active users than the prototype because it hides a group that is small in any month shown, as DATA-AND-RULES.md section 11 says.
 - Wide tables use `ScrollTable`. Pages with one form above a list use `useEditor`.
 - Built tabs go in `tabPages` in `src/app/routes.tsx`, each as a lazy import, so a page loads only when it is opened. The page starts afresh when the profile or company changes.
 - Built pages without tabs go in `builtPages` in the same file. Those that write their own title or subtitle go in `ownTitlePages`, and start afresh by keying on the profile themselves.
@@ -60,7 +62,7 @@ No Tailwind, no UI component library, no CSS-in-JS. Styles are CSS Modules that 
 - Badges are given in `checkSessionNow()`, so services never award them.
 - Classes shared by pages (rows, boxes, tiles) are in `src/components/layout.module.css`.
 - Forms use `useForm` (`src/components/useForm.ts`). It shows a refusal, marks the field named in `field` and moves to it. Never clear what was typed.
-- Browser tests start with `startSignedIn` and `startWith` in `tests/e2e/helpers.ts`.
+- Browser tests start with `startSignedIn` and `startWith` in `tests/e2e/helpers.ts`. `checkLayout` there adds the sideways scrolling and accessibility tests for a page.
 
 ## Folders
 ```

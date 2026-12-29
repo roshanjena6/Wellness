@@ -1,5 +1,6 @@
 import { getData } from "@/data/stores/dataStore";
 import { normaliseHex, NOT_A_COLOUR } from "@/domain/branding";
+import { checkCompanyName } from "@/domain/companies";
 import { changeCompany } from "@/domain/groups";
 import { refuse, type Result } from "@/domain/result";
 import type { CompanyLogo } from "@/domain/types";
@@ -17,9 +18,8 @@ export function saveBranding(input: {
   if (!can.ok) return can;
   const { id } = can.company;
   const name = input.name.trim();
-  if (!name) return refuse("Enter a name", TITLE, "name");
-  if (getData().companies.some((item) => item.id !== id && item.name.toLowerCase() === name.toLowerCase()))
-    return refuse("A company with that name already exists", TITLE, "name");
+  const good = checkCompanyName(getData().companies, name, id, TITLE);
+  if (!good.ok) return good;
   const primaryColor = normaliseHex(input.primary);
   const highlightColor = normaliseHex(input.highlight);
   if (!primaryColor || !highlightColor)

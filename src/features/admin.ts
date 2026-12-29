@@ -29,6 +29,14 @@ export function publisher(action: Action): Result<{ viewer: Viewer; scope: Id | 
   return viewer ? { ok: true, viewer, scope } : notAllowed();
 }
 
+/** For what every company shares, such as content and badges, and for the companies themselves. */
+export function platformWide(action: Action): Result<{ viewer: Viewer }> {
+  const viewer = currentViewer();
+  const allowed = authorise(viewer, action, getData().companies);
+  if (!allowed.ok) return allowed;
+  return viewer ? { ok: true, viewer } : notAllowed();
+}
+
 /** Makes the change and records it, in one step. */
 export function changeAndRecord(
   { viewer }: { viewer: Viewer },

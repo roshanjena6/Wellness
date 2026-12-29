@@ -15,6 +15,7 @@ import { useDataStore } from "@/data/stores/dataStore";
 import { challengeStateText, joinedCount } from "@/domain/challenges";
 import { addDays, dayIn, formatFullDay } from "@/domain/time";
 import type { Challenge, WellnessDay } from "@/domain/types";
+import { BadgePanels } from "../platform/BadgePanels";
 import { deleteChallenge, saveChallenge, switchPublished } from "./adminService";
 
 const rankings = [
@@ -115,6 +116,7 @@ export function ChallengeAdminPage() {
           })}
         </ItemList>
       </Panel>
+      {scope === "all" && <BadgePanels />}
     </PageGrid>
   );
 }

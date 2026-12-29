@@ -32,6 +32,9 @@ export const textColourOn = (hex: string): string =>
 export const needsEdge = (hex: string, surface: string): boolean =>
   contrastRatio(hex, normaliseHex(surface) ?? WHITE) < 3;
 
+/** What a company starts with, until it chooses its own. */
+export const NEW_COMPANY_COLOURS = { primary: "#2C7965", highlight: "#C4DD8B" } as const;
+
 /** Said when saving. While typing, the field says so itself. */
 export const NOT_A_COLOUR = "Enter a valid HEX colour, such as #2C7965";
 

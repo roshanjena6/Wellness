@@ -1,16 +1,12 @@
-import { useState } from "react";
 import { useShell } from "@/app/shell/useShell";
 import { Button } from "@/components/Button";
 import { BarChartCard, CompareBarsCard, DonutCard, KpiCard, KpiGrid, LineChartCard } from "@/components/charts";
 import { percent, whole, type Values } from "@/components/charts/types";
 import { downloadFile } from "@/components/downloadFile";
 import { Select } from "@/components/Field";
-import { Icon } from "@/components/Icon";
-import { InfoNote } from "@/components/InfoNote";
 import layout from "@/components/layout.module.css";
 import { clearErrors, showError } from "@/components/messages/store";
 import { PageGrid, PageRow, Panel } from "@/components/Panel";
-import { SegmentedButtons } from "@/components/Tabs";
 import {
   activationRate,
   activePeople,
@@ -20,18 +16,14 @@ import {
   type MonthFigures,
   type Period,
 } from "@/domain/analytics";
-import { changeText, monthName } from "@/domain/reportText";
+import { monthLabels, monthName } from "@/domain/reportText";
 import { dayIn } from "@/domain/time";
 import type { Company } from "@/domain/types";
+import { ChangeNote, ReportTop, useRange } from "./parts";
 import styles from "./reports.module.css";
 import { exportReport, groupSizes, setMinGroupSize } from "./service";
 import { useReport } from "./useReport";
 
-const ranges = [
-  { value: "3", label: "3 months", period: 3 },
-  { value: "6", label: "6 months", period: 6 },
-  { value: "12", label: "12 months", period: 12 },
-] as const;
 type Months = EngagementReport["months"];
 
 const share = (figures: Figures, key: keyof Figures) => (figures.people ? (figures[key] / figures.people) * 100 : null);
@@ -40,17 +32,12 @@ const valuesOf = (months: Months, pick: (month: MonthFigures) => number | null):
 
 export function ReportsPage() {
   const { company, now, zone } = useShell();
-  const [range, setRange] = useState<(typeof ranges)[number]["value"]>("6");
-  const period: Period = ranges.find(({ value }) => value === range)?.period ?? 6;
+  const { period, picker } = useRange();
   const { state, report, retry } = useReport(company, period, dayIn(now, zone));
   const months = report?.months ?? [];
   const previous = report?.previous ?? null;
   const last = months.at(-1) ?? null;
-  const from = report?.from ?? 0;
-  const labels = months.map((_, index) => monthName(from + index));
-  const fullLabels = months.map(
-    (_, index) => `${monthName(from + index, true)}${index === months.length - 1 ? " to date" : ""}`,
-  );
+  const { labels, fullLabels } = monthLabels(report?.from ?? 0, months.length);
   const shown = (report?.departments ?? []).filter((row) => !row.hidden);
   const hidden = (report?.departments.length ?? 0) - shown.length;
   const key = `report ${company.id}`;
@@ -63,7 +50,6 @@ export function ReportsPage() {
       : [];
   const kpi = (name: string, title: string, unit: string, work: (months: Months) => number | null) => {
     const value = report && work(months);
-    const { change, rest } = changeText(value, previous && work(previous), unit ? "rate" : "count", period);
     return (
       <KpiCard
         title={title}
@@ -72,31 +58,18 @@ export function ReportsPage() {
         state={state}
         memoryKey={`${key} ${name}`}
         note={
-          <>
-            {change && <strong className={change.startsWith("Up") ? styles.up : styles.down}>{change}</strong>}{" "}
-            <span className="muted">{rest}</span>
-          </>
+          <ChangeNote now={value} before={previous && work(previous)} kind={unit ? "rate" : "count"} period={period} />
         }
       />
     );
   };
   return (
     <PageGrid>
-      <PageRow className={styles.top ?? ""}>
-        <div className={styles.note}>
-          <Icon name="info" />
-          <p>
-            <strong>Sample figures plus people added here.</strong>{" "}
-            {state === "ok" && report
-              ? `${monthName(report.from, true)} to ${monthName(report.to, true)}, in ${company.timeZone} time. The current month is to date.`
-              : "Dates appear once the figures load."}
-          </p>
-        </div>
-        <div className={layout.row}>
-          <InfoNote note="reports" />
-          <SegmentedButtons label="Date range" options={ranges} value={range} onChange={setRange} />
-        </div>
-      </PageRow>
+      <ReportTop title="Sample figures plus people added here." picker={picker}>
+        {state === "ok" && report
+          ? `${monthName(report.from, true)} to ${monthName(report.to, true)}, in ${company.timeZone} time. The current month is to date.`
+          : "Dates appear once the figures load."}
+      </ReportTop>
       <PageRow>
         <KpiGrid>
           {kpi("activation", "Activation rate", "%", activationRate)}

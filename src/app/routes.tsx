@@ -69,6 +69,15 @@ const builtPages: Readonly<Record<string, LoadPage>> = {
   "/company/documents": async () => (await import("@/features/documents/DocumentAdminPage")).DocumentAdminPage,
   "/company/branding": async () => (await import("@/features/branding/BrandingPage")).BrandingPage,
   "/company/activity": async () => (await import("@/features/activity/ActivityPage")).ActivityPage,
+  "/coach/programs": async () => (await import("@/features/coach/ProgramContentPage")).ProgramContentPage,
+  "/coach/exercises": async () => (await import("@/features/coach/ExerciseContentPage")).ExerciseContentPage,
+  "/coach/recipes": async () => (await import("@/features/coach/RecipeContentPage")).RecipeContentPage,
+  "/coach/meal-plans": async () => (await import("@/features/coach/MealPlanContentPage")).MealPlanContentPage,
+  "/platform/overview": async () => (await import("@/features/platform/OverviewPage")).OverviewPage,
+  "/platform/companies": async () => (await import("@/features/platform/CompaniesPage")).CompaniesPage,
+  "/platform/challenges": async () => (await import("@/features/challenges/ChallengeAdminPage")).ChallengeAdminPage,
+  "/platform/documents": async () => (await import("@/features/documents/DocumentAdminPage")).DocumentAdminPage,
+  "/platform/audit": async () => (await import("@/features/platform/AuditPage")).AuditPage,
   "/platform/moderation": async () => (await import("@/features/community/ModerationPage")).ModerationPage,
 };
 /** These write their own title or subtitle, from the person or company. */
@@ -78,6 +87,9 @@ const ownTitlePages: Readonly<Record<string, LoadPage>> = {
   "/documents": async () => (await import("@/features/documents/DocumentsPage")).DocumentsPage,
   "/company/announcements": async () =>
     (await import("@/features/announcements/AnnouncementsPage")).AnnouncementsPage,
+  "/platform/announcements": async () =>
+    (await import("@/features/announcements/AnnouncementsPage")).AnnouncementsPage,
+  "/platform/people": async () => (await import("@/features/platform/PlatformPeoplePage")).PlatformPeoplePage,
 };
 
 function roleRoute(info: PageInfo): RouteObject[] {

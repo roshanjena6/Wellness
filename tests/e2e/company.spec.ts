@@ -1,14 +1,8 @@
 import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import type { AppData } from "../../src/domain/types";
-import { changeRole, chartData, open, personIn, startSignedIn, startWith, title } from "./helpers";
+import { changeRole, chartData, main, open, personIn, saved, startSignedIn, startWith, title } from "./helpers";
 
-const main = (page: Page) => page.getByRole("main");
-const saved = async (page: Page) => {
-  await page.waitForTimeout(500); // Saving waits 300 ms.
-  return page.evaluate(() => JSON.parse(localStorage.getItem("workwell:data") ?? "{}") as unknown) as Promise<AppData>;
-};
 const admin = (page: Page, personId = "rev", companyId = "a") => startSignedIn(page, "company", personId, companyId);
 const downloaded = async (page: Page, button: string) => {
   const download = page.waitForEvent("download");
@@ -176,8 +170,10 @@ test("groups can be added, renamed and deleted, and people move with the name", 
 
 test("reports hide small groups everywhere, and follow the period and minimum", async ({ page }) => {
   await admin(page);
+  // It shows for half a second, so start looking before the page opens.
+  const loading = page.getByText("Loading").first().waitFor();
   await open(page, "/company/reports");
-  await expect(page.getByText("Loading").first()).toBeVisible();
+  await loading;
   await expect(main(page)).toContainText("Jul 2026 to Dec 2026, in Brisbane time.");
   const donut = page.getByRole("region", { name: "Account activation", exact: true });
   await expect(donut).toContainText("172");

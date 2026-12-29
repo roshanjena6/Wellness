@@ -1,0 +1,17 @@
+.exercises {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 0 1rem;
+}
+.exercisesGroup:focus {
+  outline: none;
+}
+.name {
+  max-width: 420px;
+}
+.fields > * + * {
+  margin-top: 0.8rem;
+}
+.fields {
+  margin-bottom: 1rem;
+}

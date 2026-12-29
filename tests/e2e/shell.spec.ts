@@ -86,7 +86,7 @@ test("the first address goes to the first page and tabs keep their address", asy
 test("changing page moves focus to the title, but the first page does not", async ({ page }) => {
   await open(page, "/today");
   await expect(title(page)).not.toBeFocused();
-  await page.getByRole("link", { name: "Challenges" }).click();
+  await page.getByRole("link", { name: "Challenges", exact: true }).click();
   await expect(title(page)).toBeFocused();
 });
 
