@@ -5,6 +5,7 @@ import { Button, ButtonLink } from "@/components/Button";
 import { ExerciseFigure } from "@/components/ExerciseFigure";
 import { Select } from "@/components/Field";
 import { AnimatedNumber, ProgressBar } from "@/components/Gauges";
+import layout from "@/components/layout.module.css";
 import { showError, showSuccess } from "@/components/messages/store";
 import { PageGrid, Panel } from "@/components/Panel";
 import { Tag } from "@/components/Tags";
@@ -160,7 +161,7 @@ function ExerciseRow({
   const { id, name } = exercise;
   return (
     <li>
-      <div className={styles.between}>
+      <div className={layout.between}>
         <div>
           <h3>
             {name} {logged && <Tag highlight>Logged</Tag>}
@@ -179,7 +180,7 @@ function ExerciseRow({
         </Button>
       </div>
       {open && (
-        <motion.div className={styles.box} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+        <motion.div className={layout.box} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
           <div className={styles.withFigure}>
             <ExerciseFigure exerciseId={id} name={name} size="large" />
             <div>

@@ -129,10 +129,12 @@ test.describe("the sign-in table", () => {
 test("a reset link works once and the old password stops working", async ({ page }) => {
   await open(page, "/login");
   await page.getByRole("link", { name: "Forgot password" }).click();
+  await expect(page).toHaveURL("/forgot-password");
   await page.getByLabel("Work email").fill(JORDAN);
   await page.getByLabel("Work email").press("Enter");
   await expect(page.getByText("If that email has an account, a reset link is in the demo inbox.")).toBeVisible();
   await page.getByRole("link", { name: "Reset password" }).click();
+  await expect(page).toHaveURL(/\/set-password\//);
   const link = page.url();
   await page.getByLabel("New password").fill("short");
   await page.getByRole("button", { name: "Save password" }).click();

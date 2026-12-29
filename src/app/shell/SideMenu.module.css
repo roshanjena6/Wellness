@@ -118,7 +118,7 @@
     box-shadow: 0 10px 30px color-mix(in srgb, var(--night-ink) 20%, transparent);
   }
   .item {
-    flex: 1 1 auto;
+    flex: 1 1 100%;
     flex-direction: column;
     justify-content: center;
     gap: 3px;

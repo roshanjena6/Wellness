@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { useShell } from "@/app/shell/useShell";
 import { Button, ButtonLink } from "@/components/Button";
 import { Select } from "@/components/Field";
+import layout from "@/components/layout.module.css";
 import { showError, showSuccess } from "@/components/messages/store";
 import { durations } from "@/components/motion/presets";
 import { PageGrid, Panel } from "@/components/Panel";
@@ -202,7 +203,7 @@ function HistoryRow({
       {open && (
         <motion.tr role="row" {...rowMotion}>
           <td role="cell" colSpan={5}>
-            <div className={styles.editBox}>
+            <div className={`${layout.box} ${styles.editBox}`}>
               <WorkoutForm
                 start={entry}
                 submit="Save changes"

@@ -1,0 +1,42 @@
+/* Small layouts that several pages use. */
+.between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+/* What opens under a row. */
+.box {
+  --figure-bg: var(--color-surface);
+  margin: 0.9rem 0 0.2rem;
+  padding: 1.1rem 1.2rem;
+  border-radius: 16px;
+  background: var(--color-surface-alt);
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  padding: 22px 24px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-lg);
+  background: var(--color-surface);
+  overflow-wrap: anywhere;
+}
+/* Moves focus here after a change. It isn't a control, so no ring. */
+.landing:focus {
+  outline: none;
+}

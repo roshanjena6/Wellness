@@ -29,6 +29,7 @@ test("logs an exercise, shows it as logged and keeps it after a refresh", async 
   await expect(page.getByRole("img", { name: /Workouts logged: .*today/ })).toBeVisible();
 
   await page.getByRole("link", { name: "History" }).click();
+  await expect(page).toHaveURL("/train/history");
   await page.reload();
   const first = page.getByRole("row").nth(1);
   await expect(first).toContainText("Goblet squat");

@@ -4,18 +4,7 @@ import type { Role } from "@/domain/types";
 import { NotFoundPage } from "@/features/placeholder/NotFoundPage";
 import { PlaceholderPage } from "@/features/placeholder/PlaceholderPage";
 import { TodayPlaceholder } from "@/features/placeholder/TodayPlaceholder";
-import { AccountPage } from "@/features/account/AccountPage";
-import { ForgotPasswordPage } from "@/features/auth/ForgotPasswordPage";
-import { SetPasswordPage } from "@/features/auth/SetPasswordPage";
 import { SignInPage } from "@/features/auth/SignInPage";
-import { VerifyPage } from "@/features/auth/VerifyPage";
-import { DemoInboxPage } from "@/features/demo/DemoInbox";
-import { WhatsRealPage } from "@/features/demo/WhatsRealPage";
-import { NotificationsPage } from "@/features/notifications/NotificationsPage";
-import { ExercisesPage } from "@/features/train/ExercisesPage";
-import { HistoryPage } from "@/features/train/HistoryPage";
-import { MyProgramPage } from "@/features/train/MyProgramPage";
-import { ProgramsPage } from "@/features/train/ProgramsPage";
 import { showDemo } from "./config";
 import { HomeRedirect, RoleGuard, SignedInOnly, SignedOutOnly } from "./guards";
 import { rolePages, tabs, type PageInfo, type TabInfo } from "./navigation";
@@ -38,21 +27,35 @@ function BuiltTab({ title, subtitle, Page }: { title: string; subtitle: string; 
   usePageHeader(title, subtitle);
   return <Page key={useShell().profile?.id} />;
 }
-/** Tabs that are built. The others show a placeholder. */
-const builtTabs: Readonly<Record<string, ComponentType>> = {
-  "/train/program": MyProgramPage,
-  "/train/programs": ProgramsPage,
-  "/train/exercises": ExercisesPage,
-  "/train/history": HistoryPage,
+/** Each page's code loads when it is first opened. */
+type LoadPage = () => Promise<ComponentType>;
+/**
+ * Page files are small, so nothing shows while one loads. Every lazy route needs its own fallback:
+ * without it, React Router drops the error when a page fails to load, and the page is blank.
+ */
+const lazyPage = (path: string, lazy: () => Promise<Pick<RouteObject, "Component" | "element">>): RouteObject =>
+  withBoundary({ path, lazy, HydrateFallback: () => null });
+const page = (path: string, load: LoadPage): RouteObject =>
+  lazyPage(path, async () => ({ Component: await load() }));
+
+/** Every tab in `navigation.ts` has its page here. */
+const tabPages: Readonly<Record<string, LoadPage>> = {
+  "/train/program": async () => (await import("@/features/train/MyProgramPage")).MyProgramPage,
+  "/train/programs": async () => (await import("@/features/train/ProgramsPage")).ProgramsPage,
+  "/train/exercises": async () => (await import("@/features/train/ExercisesPage")).ExercisesPage,
+  "/train/history": async () => (await import("@/features/train/HistoryPage")).HistoryPage,
+  "/eat/log": async () => (await import("@/features/eat/FoodLogPage")).FoodLogPage,
+  "/eat/plans": async () => (await import("@/features/eat/MealPlansPage")).MealPlansPage,
+  "/eat/recipes": async () => (await import("@/features/eat/RecipesPage")).RecipesPage,
+  "/eat/targets": async () => (await import("@/features/eat/TargetsPage")).TargetsPage,
 };
-function tabRoute(page: PageInfo, tab: TabInfo): RouteObject {
-  const Page = builtTabs[tab.path];
-  const element = Page ? (
-    <BuiltTab key={tab.path} title={page.title} subtitle={tab.subtitle} Page={Page} />
-  ) : (
-    <PlaceholderPage key={tab.path} page={{ ...page, ...tab }} />
-  );
-  return withBoundary({ path: tab.path, element });
+function tabRoute({ title }: PageInfo, tab: TabInfo): RouteObject {
+  const load = tabPages[tab.path];
+  if (!load) throw new Error(`No page for ${tab.path}`);
+  return lazyPage(tab.path, async () => {
+    const Page = await load();
+    return { element: <BuiltTab key={tab.path} title={title} subtitle={tab.subtitle} Page={Page} /> };
+  });
 }
 
 function roleRoute(page: PageInfo): RouteObject[] {
@@ -73,8 +76,6 @@ function roleRoute(page: PageInfo): RouteObject[] {
 export const routes: RouteObject[] = [
   {
     element: <Shell />,
-    // Only the development page loads late, so there is nothing to show while the first page loads.
-    HydrateFallback: () => null,
     children: [
       {
         element: <SignedInOnly />,
@@ -84,32 +85,29 @@ export const routes: RouteObject[] = [
             element: <RoleGuard key={role} role={role} />,
             children: rolePages[role].flatMap(roleRoute),
           })),
-          withBoundary({ path: "/notifications", element: <NotificationsPage /> }),
-          withBoundary({ path: "/account", element: <AccountPage /> }),
+          page("/notifications", async () => (await import("@/features/notifications/NotificationsPage")).NotificationsPage),
+          page("/account", async () => (await import("@/features/account/AccountPage")).AccountPage),
         ],
       },
       {
         element: <SignedOutOnly />,
         children: [
           withBoundary({ path: "/login", element: <SignInPage /> }),
-          withBoundary({ path: "/forgot-password", element: <ForgotPasswordPage /> }),
-          withBoundary({ path: "/verify", element: <VerifyPage /> }),
+          page("/forgot-password", async () => (await import("@/features/auth/ForgotPasswordPage")).ForgotPasswordPage),
+          page("/verify", async () => (await import("@/features/auth/VerifyPage")).VerifyPage),
         ],
       },
       // Opens for signed-in people too. Saving a password signs in the person the link is for.
-      withBoundary({ path: "/set-password/:emailId", element: <SetPasswordPage /> }),
+      page("/set-password/:emailId", async () => (await import("@/features/auth/SetPasswordPage")).SetPasswordPage),
       ...(showDemo
         ? [
-            withBoundary({ path: "/demo/whats-real", element: <WhatsRealPage /> }),
-            withBoundary({ path: "/demo/inbox", element: <DemoInboxPage /> }),
+            page("/demo/whats-real", async () => (await import("@/features/demo/WhatsRealPage")).WhatsRealPage),
+            page("/demo/inbox", async () => (await import("@/features/demo/DemoInbox")).DemoInboxPage),
           ]
         : []),
       ...(import.meta.env.DEV
         ? [
-            withBoundary({
-              path: "/dev/components",
-              lazy: async () => ({ Component: (await import("@/features/dev/ComponentsPage")).ComponentsPage }),
-            }),
+            page("/dev/components", async () => (await import("@/features/dev/ComponentsPage")).ComponentsPage),
           ]
         : []),
       { path: "*", element: <NotFoundPage /> },

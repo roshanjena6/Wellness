@@ -168,3 +168,15 @@ for (const colorScheme of ["light", "dark"] as const)
         expect.soft(found, path).toEqual([]);
       }
     });
+
+test("a page that can’t load says so, keeps the menu, and opens on Try again", async ({ page }) => {
+  await open(page, "/train/program");
+  const historyCode = /HistoryPage/;
+  await page.route(historyCode, (route) => route.abort());
+  await page.getByRole("link", { name: "History" }).click();
+  await expect(page.getByRole("heading", { name: "This page didn’t load" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
+  await page.unroute(historyCode);
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByRole("heading", { name: "Your history" })).toBeVisible();
+});

@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import { Button, ButtonLink } from "@/components/Button";
 import { ExerciseFigure, ExercisePose, hasFigure } from "@/components/ExerciseFigure";
 import { Icon } from "@/components/Icon";
+import layout from "@/components/layout.module.css";
 import { listItemMotion, spring } from "@/components/motion/presets";
 import { Tag } from "@/components/Tags";
 import { gearName, weekBlocks } from "@/domain/programs";
@@ -133,7 +134,7 @@ export function ProgramCard({ program, exercises, own, open, onToggle, onStart }
   return (
     <motion.li className={open ? styles.openCard : ""} {...listItemMotion}>
       <motion.div
-        className={`${train.tile} ${styles.card}`}
+        className={`${layout.tile} ${styles.card}`}
         variants={open ? {} : lift}
         initial="rest"
         animate="rest"

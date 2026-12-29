@@ -80,5 +80,5 @@ export function lastWeek(log: readonly WorkoutEntry[], today: WellnessDay): { da
 }
 
 /** Entries logged at the same moment keep their order. */
-export const newestFirst = (log: readonly WorkoutEntry[]): WorkoutEntry[] =>
+export const newestFirst = <Entry extends Pick<WorkoutEntry, "loggedAt">>(log: readonly Entry[]): Entry[] =>
   [...log].sort((a, b) => Date.parse(b.loggedAt) - Date.parse(a.loggedAt));

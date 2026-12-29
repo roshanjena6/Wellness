@@ -6,6 +6,9 @@ export const avatarColours = ["#173F35", "#2C7965", "#55702F", "#4A6157"] as con
 
 export const plateColours = ["#2C7965", "#6E9A3C", "#C4DD8B", "#D9A24A", "#C4674B", "#EBD9A8", "#8C5A3C"] as const;
 
+/** A barcode is always dark on white, so scanners can read it in dark mode too. */
+export const barcodeColours = { bars: "#000000", paper: "#FFFFFF" } as const;
+
 export const skyColours = {
   white: "#FFFFFF",
   shift: "#C4DD8B",

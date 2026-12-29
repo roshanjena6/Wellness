@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ExerciseFigure } from "@/components/ExerciseFigure";
 import { Select } from "@/components/Field";
 import { InfoNote } from "@/components/InfoNote";
+import layout from "@/components/layout.module.css";
 import { PageGrid, PageRow, Panel } from "@/components/Panel";
 import { useDataStore } from "@/data/stores/dataStore";
 import { gearName } from "@/domain/programs";
@@ -15,7 +16,7 @@ export function ExercisesPage() {
   return (
     <PageGrid>
       <Panel>
-        <div className={styles.between}>
+        <div className={layout.between}>
           <div className={styles.muscleGroup}>
             <Select
               label="Muscle group"
@@ -30,11 +31,11 @@ export function ExercisesPage() {
         </div>
       </Panel>
       <PageRow>
-        <ul className={styles.tiles} aria-label="Exercises">
+        <ul className={layout.tiles} aria-label="Exercises">
           {exercises
             .filter((exercise) => !group || exercise.muscleGroup === group)
             .map((exercise) => (
-              <li key={exercise.id} className={styles.tile}>
+              <li key={exercise.id} className={layout.tile}>
                 <div className={styles.tileFigure}>
                   <ExerciseFigure exerciseId={exercise.id} name={exercise.name} size="medium" />
                 </div>
