@@ -25,6 +25,9 @@
   border-radius: var(--r-sm);
   background: var(--color-surface-alt);
 }
+.popupActions {
+  padding: 0.6rem 0 calc(20px + env(safe-area-inset-bottom, 0px));
+}
 .update {
   position: fixed;
   z-index: 60;

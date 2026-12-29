@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { checkLayout, logFood, main, open, saved, startSignedIn, startWith } from "./helpers";
 
@@ -70,6 +71,11 @@ test.describe("on an iPhone", () => {
     await startSignedIn(page);
     await visited(page, 3);
     await open(page);
+    const popup = page.getByRole("dialog", { name: "Install WorkWell" });
+    await expect(popup).toContainText("Can’t find it? Open this page in Safari.");
+    await expect(popup.getByRole("listitem")).toHaveCount(3);
+    await popup.getByRole("button", { name: "Got it" }).click();
+    await expect(popup).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Add WorkWell to your Home Screen" })).toBeVisible();
     await expect(main(page).getByRole("listitem").filter({ hasText: /^Tap / })).toHaveText([
       "Tap Share.",
@@ -81,6 +87,63 @@ test.describe("on an iPhone", () => {
     await page.getByRole("button", { name: "Export my data" }).click();
     expect((await download).suggestedFilename()).toBe("workwell-my-data.json");
   });
+});
+
+test.describe("on an Android phone", () => {
+  test.use({
+    userAgent: "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 Chrome/143.0.0.0 Mobile Safari/537.36",
+    viewport: { width: 390, height: 844 },
+  });
+  const popup = (page: Page) => page.getByRole("dialog", { name: "Install WorkWell" });
+  const nextVisit = async (page: Page) => {
+    await page.evaluate(() => {
+      sessionStorage.removeItem("workwell:visit");
+    });
+    await page.reload();
+  };
+  test("a pop-up asks on every visit until it is installed", async ({ page }) => {
+    await open(page, "/login");
+    // The browser hasn't offered yet, so it shows how.
+    await expect(popup(page).getByRole("listitem")).toHaveText([
+      "Open your browser’s menu.",
+      "Tap Install app or Add to Home screen.",
+      "Tap Install.",
+    ]);
+    await page.waitForTimeout(500);
+    if (process.env["SHOTS"]) await page.screenshot({ path: `${process.env["SHOTS"]}/popup-steps.png` });
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.map(({ id }) => id)).toEqual([]);
+    await offerInstall(page);
+    await expect(popup(page).getByRole("listitem")).toHaveCount(0);
+    if (process.env["SHOTS"]) await page.screenshot({ path: `${process.env["SHOTS"]}/popup-offer.png` });
+    await popup(page).getByRole("button", { name: "Not now" }).click();
+    await expect(popup(page)).toHaveCount(0);
+
+    // A refresh is the same visit.
+    await page.reload();
+    await expect(page.getByLabel("Work email")).toBeVisible();
+    await page.waitForTimeout(1500);
+    await expect(popup(page)).toHaveCount(0);
+
+    await nextVisit(page);
+    await expect(popup(page)).toBeVisible();
+    await offerInstall(page);
+    await popup(page).getByRole("button", { name: "Install", exact: true }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-asked", "yes");
+    await expect(popup(page)).toHaveCount(0);
+    await page.evaluate(() => window.dispatchEvent(new Event("appinstalled")));
+    await nextVisit(page);
+    await expect(page.getByLabel("Work email")).toBeVisible();
+    await page.waitForTimeout(1500);
+    await expect(popup(page)).toHaveCount(0);
+  });
+});
+
+test("computers don’t get the pop-up", async ({ page }) => {
+  await open(page, "/login");
+  await offerInstall(page);
+  await page.waitForTimeout(1500);
+  await expect(page.getByRole("dialog", { name: "Install WorkWell" })).toHaveCount(0);
 });
 
 test("exported data imports on another device, and a damaged file is refused", async ({ browser }) => {

@@ -242,7 +242,8 @@ For every feature: logic works, saves and survives a refresh; permission checked
 | Already installed | Nothing |
 | Closed by the person | Hide on Today for 30 days. Keep it in Your account |
 
-- Never show it on the sign-in page, during a form, or before the second visit.
+- Never show the card on the sign-in page, during a form, or before the second visit.
+- **Pop-up on phones** (added after the prototype, at the client’s request): “Install WorkWell” opens about a second after the site does, on any page, once each visit, until it is installed. It has an Install button when the browser allows one, and the steps for that phone when it doesn’t. A refresh is the same visit. Safari can’t say that the app is installed, so on an iPhone it still asks in the browser.
 - **Warn before installing on iPhone:** "The installed app keeps its own data. What you've logged in this browser won't move across." Offer Export my data. Add **Import my data** to Your account, which reads that file, checks it, shows what will change, and asks before replacing the person's own data.
 
 ### Offline

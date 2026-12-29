@@ -3,6 +3,7 @@ import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { Celebration } from "@/components/celebration/Celebration";
 import { Messages } from "@/components/messages/Messages";
+import { InstallPopup } from "@/features/install/InstallPopup";
 import { UpdateMessage } from "@/features/install/UpdateMessage";
 import { routes } from "./routes";
 import { useEndingMessage } from "./guards";
@@ -18,6 +19,7 @@ export function App() {
       <RouterProvider router={router} />
       <Messages />
       <UpdateMessage />
+      <InstallPopup />
       <Celebration />
     </MotionConfig>
   );

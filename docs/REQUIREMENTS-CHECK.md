@@ -125,7 +125,7 @@ Every line of `REQUIREMENTS.md`, whether it is done, and the test that proves it
 | Requirement | Done | Proof |
 |---|---|---|
 | Manifest and icons | Yes | `production.spec.ts` the browser accepts the manifest |
-| Install card table | Yes | `install.spec.ts` first four tests; `install.test.ts` |
+| Install card table, and the pop-up on phones | Yes | `install.spec.ts` first six tests; `install.test.ts` |
 | Offline: every page, logging, scanner saved | Yes | `production.spec.ts` opens every page |
 | Offline label and outside links | Yes | `install.spec.ts` says when it is offline |
 | Updates wait for a click and keep data | Yes | `production.spec.ts` a new version; updating in one tab |

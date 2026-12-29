@@ -1,18 +1,11 @@
 import { AnimatePresence } from "motion/react";
 import { Button } from "@/components/Button";
-import { Icon, type IconName } from "@/components/Icon";
 import layout from "@/components/layout.module.css";
 import { durations } from "@/components/motion/presets";
 import { Panel } from "@/components/Panel";
 import { ExportButton } from "../account/ExportButton";
 import { closeInstallCard, install, useInstallCard } from "./installStore";
-import styles from "./install.module.css";
-
-const appleSteps: readonly { icon: IconName; text: string }[] = [
-  { icon: "share", text: "Tap Share." },
-  { icon: "addhome", text: "Tap Add to Home Screen." },
-  { icon: "tick", text: "Tap Add." },
-];
+import { InstallSteps } from "./InstallSteps";
 
 /** Shows only when WorkWell can be installed here. `canExport` is for people with their own wellness data. */
 export function InstallCard({ place, canExport }: { place: "today" | "account"; canExport: boolean }) {
@@ -26,16 +19,7 @@ export function InstallCard({ place, canExport }: { place: "today" | "account"; 
             <p>It opens full screen from its own icon, and works without internet.</p>
           ) : (
             <>
-              <ol className={styles.steps}>
-                {appleSteps.map(({ icon, text }) => (
-                  <li key={icon}>
-                    <span className={styles.icon}>
-                      <Icon name={icon} />
-                    </span>
-                    {text}
-                  </li>
-                ))}
-              </ol>
+              <InstallSteps phone="apple" />
               <p>
                 The installed app keeps its own data. What you’ve logged in this browser won’t move across.
                 {canExport && " To take it with you, export it here, then import it from Your account in the installed app."}

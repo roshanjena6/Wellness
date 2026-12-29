@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { isAppleMobile, showsInstallCard } from "./install";
+import { isAndroid, isAppleMobile, showsInstallCard } from "./install";
 
 const now = Date.parse("2026-12-29T00:00:00Z");
 
@@ -19,4 +19,6 @@ it("knows iPhones and iPads from Macs and Android", () => {
   expect(isAppleMobile("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", 5)).toBe(true);
   expect(isAppleMobile("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", 0)).toBe(false);
   expect(isAppleMobile("Mozilla/5.0 (Linux; Android 15)", 5)).toBe(false);
+  expect(isAndroid("Mozilla/5.0 (Linux; Android 15)")).toBe(true);
+  expect(isAndroid("Mozilla/5.0 (Windows NT 10.0; Win64; x64)")).toBe(false);
 });

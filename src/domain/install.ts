@@ -12,6 +12,8 @@ export function showsInstallCard(
   return place === "account" || closedAt === null || now - Date.parse(closedAt) >= HIDDEN_DAYS * DAY;
 }
 
+export const isAndroid = (userAgent: string): boolean => userAgent.includes("Android");
+
 /** iPads say they are Macs, but no Mac has a touch screen. */
 export const isAppleMobile = (userAgent: string, touchPoints: number): boolean =>
   /iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && touchPoints > 1);

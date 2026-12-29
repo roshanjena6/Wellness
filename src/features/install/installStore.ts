@@ -1,6 +1,13 @@
 import { create } from "zustand";
-import { countVisit, loadInstallChoices, saveInstallClosed, type InstallChoices } from "@/data/installChoices";
-import { isAppleMobile, showsInstallCard } from "@/domain/install";
+import {
+  countVisit,
+  loadInstallChoices,
+  saveInstallClosed,
+  saveInstalled,
+  wasInstalled,
+  type InstallChoices,
+} from "@/data/installChoices";
+import { isAndroid, isAppleMobile, showsInstallCard } from "@/domain/install";
 
 /** Chrome and Edge send this when WorkWell can be installed. TypeScript doesn't know it yet. */
 interface InstallOffer extends Event {
@@ -9,30 +16,46 @@ interface InstallOffer extends Event {
 }
 const isOffer = (event: Event): event is InstallOffer => "prompt" in event && "userChoice" in event;
 
-const useInstallStore = create<InstallChoices & { offer: InstallOffer | null; installed: boolean; openedAt: number }>(() => ({
+const useInstallStore = create<InstallChoices & { offer: InstallOffer | null; installed: boolean; openedAt: number; popup: boolean }>(() => ({
   visits: 0,
   closedAt: null,
   offer: null,
   installed: false,
   openedAt: 0,
+  popup: false,
 }));
+
+const phoneKind = (): "apple" | "android" | null =>
+  isAppleMobile(navigator.userAgent, navigator.maxTouchPoints)
+    ? "apple"
+    : isAndroid(navigator.userAgent)
+      ? "android"
+      : null;
 
 /** Run this before anything that waits, because the browser makes its offer only once. */
 export function startInstall(): void {
-  countVisit();
+  const isNewVisit = countVisit();
   const opened = window.matchMedia("(display-mode: standalone)");
   const isOpenedAsApp = () => opened.matches || ("standalone" in navigator && navigator.standalone === true);
-  useInstallStore.setState({ ...loadInstallChoices(), installed: isOpenedAsApp(), openedAt: Date.now() });
+  const installed = isOpenedAsApp();
+  useInstallStore.setState({
+    ...loadInstallChoices(),
+    installed,
+    openedAt: Date.now(),
+    popup: isNewVisit && !installed && !wasInstalled() && phoneKind() !== null,
+  });
   opened.addEventListener("change", () => {
     useInstallStore.setState({ installed: isOpenedAsApp() });
   });
   window.addEventListener("beforeinstallprompt", (event) => {
     if (!isOffer(event)) return;
     event.preventDefault(); // The card asks instead of the browser's own banner.
+    saveInstalled(false); // The browser only offers what isn't installed, so it may have been removed.
     useInstallStore.setState({ offer: event, installed: false });
   });
   window.addEventListener("appinstalled", () => {
-    useInstallStore.setState({ offer: null, installed: true });
+    saveInstalled(true);
+    useInstallStore.setState({ offer: null, installed: true, popup: false });
   });
 }
 
@@ -41,8 +64,18 @@ export function useInstallCard(place: "today" | "account"): "offer" | "apple" | 
   const { offer, installed, visits, closedAt, openedAt } = useInstallStore();
   if (installed || !showsInstallCard({ visits, closedAt }, place, openedAt)) return null;
   if (offer) return "offer";
-  return isAppleMobile(navigator.userAgent, navigator.maxTouchPoints) ? "apple" : null;
+  return phoneKind() === "apple" ? "apple" : null;
 }
+
+/** What the pop-up on phones shows, once each visit. It has steps until the browser offers to install. */
+export function useInstallPopup(): "offer" | "apple" | "android" | null {
+  const { offer, installed, popup } = useInstallStore();
+  if (!popup || installed) return null;
+  return offer ? "offer" : phoneKind();
+}
+export const closeInstallPopup = (): void => {
+  useInstallStore.setState({ popup: false });
+};
 
 export async function install(): Promise<void> {
   const { offer } = useInstallStore.getState();

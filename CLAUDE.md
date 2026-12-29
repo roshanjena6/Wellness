@@ -65,7 +65,7 @@ No Tailwind, no UI component library, no CSS-in-JS. Styles are CSS Modules that 
 - Classes shared by pages (rows, boxes, tiles) are in `src/components/layout.module.css`.
 - Forms use `useForm` (`src/components/useForm.ts`). It shows a refusal, marks the field named in `field` and moves to it. Never clear what was typed.
 - Browser tests start with `startSignedIn` and `startWith` in `tests/e2e/helpers.ts`. `checkLayout` there adds the sideways scrolling and accessibility tests for a page.
-- `src/features/install` has the install card, the update message and service worker registration (`updates.ts`). Only the built app has a service worker, and only a click on Update reloads the page. `npm run build` makes the worker from the settings in `vite.config.ts`.
+- `src/features/install` has the install card, the install pop-up for phones, the update message and service worker registration (`updates.ts`). Only the built app has a service worker, and only a click on Update reloads the page. `npm run build` makes the worker from the settings in `vite.config.ts`.
 - `reference/pwa/` was never supplied, so `public/manifest.webmanifest` was written from REQUIREMENTS.md section 12 and `scripts/make-icons.mjs` draws the icons from `public/favicon.svg`.
 - Import my data reads the file in `src/data/exportedData.ts` and applies it with `replaceOwnData` (`src/domain/myData.ts`).
 - `src/features/appearance/themeStore.ts` owns the theme (Match device, Light or Dark). It is a choice for this browser in `workwell:ui`, so Reset demo keeps it. A script in `index.html` puts it on before the first paint. The prototype has no such setting.
