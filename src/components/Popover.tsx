@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { springs } from "./motion/presets";
 import { useIsPhone } from "./useIsPhone";
@@ -85,6 +85,19 @@ function Surface({ anchor, onDismiss, align = "end", className = "", children }:
 }
 
 /** Floats beside its anchor. On phones it is a sheet at the bottom with a shade behind it. */
-export function Popover({ open, ...rest }: PopoverProps) {
-  return createPortal(<AnimatePresence>{open && <Surface {...rest} />}</AnimatePresence>, document.body);
+export function Popover({ open, children, ...rest }: PopoverProps) {
+  // Counts openings. Opening again during the fade out keeps the same surface, but its contents start afresh.
+  // Without that they would never take focus, so the keyboard would do nothing.
+  const [last, setLast] = useState({ open, count: 0 });
+  if (last.open !== open) setLast({ open, count: last.count + (open ? 1 : 0) });
+  return createPortal(
+    <AnimatePresence>
+      {open && (
+        <Surface {...rest}>
+          <Fragment key={last.count}>{children}</Fragment>
+        </Surface>
+      )}
+    </AnimatePresence>,
+    document.body,
+  );
 }

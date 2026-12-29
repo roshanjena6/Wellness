@@ -35,7 +35,8 @@ test("searches, logs and changes food, and the total follows at once", async ({ 
   await total(page, "540 Cal");
   await serves.fill("21");
   await serves.press("Enter");
-  await expect(page.getByRole("alert")).toContainText("Enter between 0.25 and 20 serves");
+  // The earlier message may still be fading out.
+  await expect(page.getByRole("alert").last()).toContainText("Enter between 0.25 and 20 serves");
   await expect(serves).toHaveValue("21");
   await expect(serves).toHaveAttribute("aria-invalid", "true");
   await total(page, "540 Cal");
@@ -97,9 +98,9 @@ test("typed barcodes: wrong, found, and new", async ({ page }) => {
 });
 
 test("reads a barcode from a photo, and says when there is none", async ({ page }) => {
-  const scannerFiles: string[] = [];
+  let scripts = 0;
   page.on("request", (request) => {
-    if (request.url().includes("zxing")) scannerFiles.push(request.url());
+    if (request.resourceType() === "script") scripts++;
   });
   await open(page, "/eat/log");
   await page.getByRole("button", { name: "Show a sample barcode" }).click();
@@ -107,11 +108,12 @@ test("reads a barcode from a photo, and says when there is none", async ({ page 
   await expect(page.locator("section").filter({ has: samplePicture(page) })).toHaveCSS("opacity", "1");
   const barcode = await samplePicture(page).screenshot();
   const empty = await page.getByRole("heading", { name: "Your own food" }).screenshot();
-  // The scanner is big, so it waits until someone scans.
-  expect(scannerFiles).toEqual([]);
+  const before = scripts;
   const photo = page.getByLabel("Scan a photo");
   await photo.setInputFiles({ name: "tin.png", mimeType: "image/png", buffer: barcode });
   await expect(page.getByText("Found Tuna in springwater")).toBeVisible({ timeout: 15_000 });
+  // The scanner is big, so its code waits until someone scans.
+  expect(scripts).toBeGreaterThan(before);
   await photo.setInputFiles({ name: "empty.png", mimeType: "image/png", buffer: empty });
   await expect(page.getByRole("alert")).toContainText(
     "No barcode found in that photo. Get closer, keep it flat and try again.",

@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -21,13 +22,14 @@ class Host {
   private version = "";
   private server: Server | null = null;
   url = "";
+  folder = "dist";
   async start(): Promise<void> {
     const server = createServer((request, response) => {
       const path = normalize(decodeURIComponent(new URL(request.url ?? "/", "http://host").pathname));
       const name = extname(path) ? path : "/index.html";
       let body: Buffer | string;
       try {
-        body = readFileSync(join("dist", name));
+        body = readFileSync(join(this.folder, name));
       } catch {
         response.writeHead(404).end();
         return;
@@ -187,4 +189,26 @@ test("updating in one tab never reloads another", async ({ page, host }) => {
   await expect(other.getByLabel("Current password")).toHaveValue("half typed");
   await update(other).click();
   await expect(other.locator("html")).toHaveAttribute("data-version", "two");
+});
+
+test("without demo features, the demo controls, accounts, inbox and notes are gone", async ({ page, host }, info) => {
+  test.setTimeout(150_000);
+  host.folder = info.outputPath("dist");
+  execFileSync(process.execPath, ["node_modules/vite/bin/vite.js", "build", "--outDir", host.folder], {
+    env: { ...process.env, VITE_SHOW_DEMO: "false" },
+    stdio: "ignore",
+  });
+  await visit(page, `${host.url}/login`);
+  await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
+  await expect(page.getByText(/demo|Shift2026/i)).toHaveCount(0);
+  for (const path of ["/demo/inbox", "/demo/whats-real"]) {
+    await visit(page, `${host.url}${path}`);
+    await expect(title(page)).toHaveAccessibleName("Page not found");
+  }
+  await startSignedIn(page);
+  for (const path of ["/today", "/eat/log", "/account", "/challenges"]) {
+    await visit(page, `${host.url}${path}`);
+    await expect(main(page).locator(":scope > * > *").first()).toBeVisible();
+    await expect(page.getByRole("button", { name: /Demo|\+6 hours|Prototype note/ })).toHaveCount(0);
+  }
 });

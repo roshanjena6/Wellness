@@ -8,13 +8,18 @@ export default defineConfig({
   workers: 4,
   forbidOnly: !!process.env["CI"],
   reporter: "list",
-  use: { baseURL: "http://localhost:5173", channel: "chrome", trace: "retain-on-failure" },
+  use: { baseURL: "http://localhost:5174", channel: "chrome", trace: "retain-on-failure" },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], channel: "chrome", viewport: { width: 1360, height: 900 } } },
   ],
-  webServer: [
-    { command: "npm run dev", url: "http://localhost:5173", reuseExistingServer: true },
-    // production.spec.ts serves this build itself. It is built afresh each time, so an old one is never tested.
-    { command: "npm run build && npm run preview -- --port 4173 --strictPort", url: "http://localhost:4173", reuseExistingServer: false },
-  ],
+  // Builds twice, afresh each time, so an old build is never tested: dist, which production.spec.ts serves itself,
+  // and dist-e2e, which keeps the development-only pages for every other test. They don't use the dev server,
+  // because Chrome runs out of resources after about 50 pages of its hundreds of small files.
+  webServer: {
+    command:
+      "npm run build && npx vite build --mode e2e --outDir dist-e2e && npx vite preview --outDir dist-e2e --port 5174 --strictPort",
+    url: "http://localhost:5174",
+    timeout: 120_000,
+    reuseExistingServer: false,
+  },
 });

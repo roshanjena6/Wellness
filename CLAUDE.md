@@ -8,7 +8,7 @@ Mobile-first wellness web app for Australian shift workers. This project rebuild
 Everything runs and saves in the browser. There is no server, database or API yet.
 
 ## Status
-Phases 1 to 10 are done: tooling, styles, shared components and the shell; every rule in `src/domain`, saving in `src/data` and the stores in `src/data/stores`; then sign-in, session checks, guards, the Demo panel, Your account and Notifications; then Train and Eat; then the charts, Today, Challenges and badges; then Community, Moderation, Documents, and Shift and preferences; then every Company admin page; then the Coach pages and the rest of the Platform admin pages. Every page is built, and the app installs and works offline. Phase 11 checks everything against the requirements. `/dev/components` (development only) shows every component. Work follows the phases in `docs/BUILD-PROMPTS.md`, one at a time. Update this section as phases finish.
+Phases 1 to 11 are done: tooling, styles, shared components and the shell; every rule in `src/domain`, saving in `src/data` and the stores in `src/data/stores`; then sign-in, session checks, guards, the Demo panel, Your account and Notifications; then Train and Eat; then the charts, Today, Challenges and badges; then Community, Moderation, Documents, and Shift and preferences; then every Company admin page; then the Coach pages and the rest of the Platform admin pages. Every page is built, and the app installs and works offline. Phase 11 checked everything against the requirements: `docs/REQUIREMENTS-CHECK.md` lists each one with the test that proves it, and what still needs a real phone or another browser. `/dev/components` (development only) shows every component. Work follows the phases in `docs/BUILD-PROMPTS.md`, one at a time. Update this section as phases finish.
 
 ## Read before coding
 - `docs/REQUIREMENTS.md`: every screen, rule, message and acceptance check
@@ -67,7 +67,8 @@ No Tailwind, no UI component library, no CSS-in-JS. Styles are CSS Modules that 
 - `reference/pwa/` was never supplied, so `public/manifest.webmanifest` was written from REQUIREMENTS.md section 12 and `scripts/make-icons.mjs` draws the icons from `public/favicon.svg`.
 - Import my data reads the file in `src/data/exportedData.ts` and applies it with `replaceOwnData` (`src/domain/myData.ts`).
 - Links to other websites use `OutsideLink`, which says when the person is offline.
-- `tests/e2e/production.spec.ts` serves `dist` itself, to test offline use and updates. Playwright builds `dist` first.
+- Browser tests run against builds, never the dev server, because Chrome runs out of resources after about 50 pages from it. Playwright builds `dist`, which `tests/e2e/production.spec.ts` serves itself to test offline use and updates, and `dist-e2e` (mode `e2e`), which keeps `/dev/components`.
+- `tests/e2e/everyPage.spec.ts` checks every page for dead buttons, broken links, keyboard reach, reduced motion and small controls. Add a new page to the lists at its top. `prototype.spec.ts` has the checks from `reference/prototype-tests.py` that no other file makes.
 
 ## Folders
 ```

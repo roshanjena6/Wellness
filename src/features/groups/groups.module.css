@@ -11,6 +11,7 @@
   white-space: nowrap;
 }
 .new {
+  flex-wrap: wrap;
   margin-top: 1rem;
 }
 .box {

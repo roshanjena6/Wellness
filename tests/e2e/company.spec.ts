@@ -92,7 +92,8 @@ test("adding, editing, exporting, and the rules about your own account", async (
   await expect(page.getByText("Person saved")).toBeVisible();
   await expect(page.getByRole("button", { name: "Edit Jordan Pike" })).toBeFocused();
   await page.getByRole("button", { name: "Deactivate Amara Osei" }).click();
-  await expect(page.getByRole("alert")).toContainText("You can’t deactivate yourself");
+  // The earlier message may still be fading out.
+  await expect(page.getByRole("alert").last()).toContainText("You can’t deactivate yourself");
 
   const { name, text } = await downloaded(page, "Export CSV");
   expect(name).toBe("workwell-people.csv");
@@ -116,7 +117,7 @@ test("a deactivated person is signed out at once, and can’t sign back in", asy
   await open(theirs, "/today");
   // The admin's change arrives the way it does from another tab.
   const other = await context.newPage();
-  await other.goto("/src/data/seed/shift-presets.json");
+  await other.goto("/manifest.webmanifest");
   await other.evaluate((text) => {
     localStorage.setItem("workwell:data", text);
   }, data);
