@@ -26,13 +26,15 @@ import {
   secondsLocked,
   type SignedOutReason,
 } from "@/domain/accounts";
+import { celebrate } from "@/components/celebration/store";
+import { awardBadges } from "@/domain/badges";
 import { newId } from "@/domain/id";
 import { sendEmail, sendReminders } from "@/domain/notifications";
 import { acceptPasswordLink, endEverySession, findPasswordLink, sendResetLink } from "@/domain/passwordLinks";
 import { authorise, companiesFor, notAllowed } from "@/domain/permissions";
 import { ensureProfile } from "@/domain/profiles";
 import { refuse, type Result } from "@/domain/result";
-import type { Id, Person, Role } from "@/domain/types";
+import type { Badge, Id, Person, Role } from "@/domain/types";
 import { useAuthStore, type Ending } from "./authStore";
 
 /* Signing in */
@@ -224,13 +226,19 @@ export function checkSessionNow(): void {
   const { person, session, moved } = check;
   if (moved) changeSession({ role: session.role, companyId: session.companyId });
   if (session.role !== "employee") return;
+  let earned: Badge[] = [];
   updateData((data) => {
     const company = data.companies.find((item) => item.id === session.companyId);
     if (!company || company.status === "suspended") return data;
     const ready = ensureProfile(data, person, company, newId());
-    // Only the tab being looked at sends reminders, so two open tabs don't both send one.
-    return document.visibilityState === "hidden" ? ready.data : sendReminders(ready.data, ready.profileId, getNow());
+    // Only the tab being looked at sends reminders and gives badges, so two open tabs don't both do it.
+    if (document.visibilityState === "hidden") return ready.data;
+    const awarded = awardBadges(ready.data, ready.profileId, getNow());
+    earned = awarded.celebrate;
+    return sendReminders(awarded.data, ready.profileId, getNow());
   });
+  // Several can come at once. One is celebrated, and each has its own notification.
+  if (earned[0]) celebrate(earned[0]);
 }
 
 /** Checks now, on every change, and twice a minute for the time-out. Returns a function that stops it. */

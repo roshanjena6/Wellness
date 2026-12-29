@@ -3,7 +3,6 @@ import { Navigate, useLocation, type RouteObject } from "react-router";
 import type { Role } from "@/domain/types";
 import { NotFoundPage } from "@/features/placeholder/NotFoundPage";
 import { PlaceholderPage } from "@/features/placeholder/PlaceholderPage";
-import { TodayPlaceholder } from "@/features/placeholder/TodayPlaceholder";
 import { SignInPage } from "@/features/auth/SignInPage";
 import { showDemo } from "./config";
 import { HomeRedirect, RoleGuard, SignedInOnly, SignedOutOnly } from "./guards";
@@ -58,19 +57,32 @@ function tabRoute({ title }: PageInfo, tab: TabInfo): RouteObject {
   });
 }
 
-function roleRoute(page: PageInfo): RouteObject[] {
-  const pageTabs = tabs[page.path];
+/** Pages without tabs. The others show a placeholder until their phase. */
+const builtPages: Readonly<Record<string, LoadPage>> = {
+  "/challenges": async () => (await import("@/features/challenges/ChallengesPage")).ChallengesPage,
+};
+
+function roleRoute(info: PageInfo): RouteObject[] {
+  const pageTabs = tabs[info.path];
   const [firstTab] = pageTabs ?? [];
   if (pageTabs && firstTab)
     return [
-      { path: page.path, element: <Navigate to={firstTab.path} replace /> },
+      { path: info.path, element: <Navigate to={firstTab.path} replace /> },
       {
-        element: <TabbedPages page={page} tabs={pageTabs} />,
-        children: pageTabs.map((tab) => tabRoute(page, tab)),
+        element: <TabbedPages page={info} tabs={pageTabs} />,
+        children: pageTabs.map((tab) => tabRoute(info, tab)),
       },
     ];
-  if (page.path === "/today") return [withBoundary({ path: page.path, element: <TodayPlaceholder page={page} /> })];
-  return [placeholder(page)];
+  // Today writes its own title, from the shift and the time.
+  if (info.path === "/today") return [page("/today", async () => (await import("@/features/today/TodayPage")).TodayPage)];
+  const load = builtPages[info.path];
+  if (!load) return [placeholder(info)];
+  return [
+    lazyPage(info.path, async () => {
+      const Page = await load();
+      return { element: <BuiltTab key={info.path} title={info.title} subtitle={info.subtitle} Page={Page} /> };
+    }),
+  ];
 }
 
 export const routes: RouteObject[] = [

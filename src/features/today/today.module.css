@@ -1,0 +1,85 @@
+.stack.stack {
+  display: flex;
+  flex-direction: column;
+}
+.push {
+  margin-top: auto;
+  padding-top: 1.2rem;
+}
+.wrap {
+  flex-wrap: wrap;
+}
+.number {
+  margin-top: 1rem;
+}
+
+/* Energy */
+.energy {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2rem;
+  align-items: center;
+  margin-top: 1.2rem;
+}
+.ring {
+  position: relative;
+  width: 212px;
+  height: 212px;
+}
+.ring > div {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+.macros {
+  display: grid;
+  gap: 1.15rem;
+}
+.macros > p {
+  margin: 0;
+}
+.macro {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  white-space: nowrap;
+}
+.macro i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 0.45rem;
+  border-radius: 50%;
+}
+
+/* Your progress */
+.progressTop {
+  padding: 14px 4px 0;
+}
+.progressTop h2 {
+  font-size: 1.6rem;
+}
+.completion {
+  margin-top: 1.2rem;
+}
+.viewChallenges {
+  margin-top: 1.4rem;
+}
+.badge {
+  margin: auto;
+  text-align: center;
+}
+.badge svg {
+  margin-bottom: 0.5rem;
+}
+@media (max-width: 760px) {
+  .energy {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.4rem;
+  }
+  .ring {
+    margin: auto;
+  }
+}

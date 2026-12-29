@@ -1,0 +1,65 @@
+.top {
+  composes: between from "../../components/layout.module.css";
+  flex-wrap: wrap;
+}
+.goal.goal {
+  display: flex;
+  flex-direction: column;
+}
+.push {
+  margin-top: auto;
+  padding-top: 1.2rem;
+}
+.race {
+  --bar-height: 26px;
+  --bar-margin: 0;
+  --bar-radius: 9px;
+  --bar-fill: var(--chart-muted);
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.race li {
+  display: grid;
+  grid-template-columns: 2rem 9.5rem minmax(0, 1fr) 3.4rem;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.5rem 0;
+}
+.race .yours {
+  --bar-fill: var(--color-accent);
+  --bar-outline: inset 0 0 0 1px var(--chart-edge);
+  font-weight: 660;
+}
+.name {
+  position: relative;
+  overflow-wrap: anywhere;
+}
+.points {
+  position: relative;
+  text-align: right;
+}
+.badges {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1.4rem 1rem;
+  margin: 1.2rem 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+.badges svg {
+  margin-bottom: 0.5rem;
+}
+.badges p {
+  max-width: 22ch;
+  margin: 0.2rem auto;
+  font-size: 0.9rem;
+}
+@media (max-width: 760px) {
+  .race li {
+    grid-template-columns: 1.2rem 6.6rem minmax(0, 1fr) 2.4rem;
+    gap: 0.6rem;
+    font-size: 0.92rem;
+  }
+}

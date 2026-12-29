@@ -57,6 +57,8 @@ export interface Ranking {
   rows: RankingRow[];
   /** Your place in the full list, from 1. Null when you aren't in it. */
   place: number | null;
+  /** How many are in the full list. */
+  total: number;
   /** True when some of the numbers are samples, so the page shows the "sample" note. */
   hasSamples: boolean;
 }
@@ -130,8 +132,19 @@ export function rankingFor(
   }
   rows.sort((a, b) => b.points - a.points || a.name.localeCompare(b.name));
   const index = rows.findIndex((row) => row.isYours);
-  return { rows: rows.slice(0, SHOWN), place: index < 0 ? null : index + 1, hasSamples };
+  return { rows: rows.slice(0, SHOWN), place: index < 0 ? null : index + 1, total: rows.length, hasSamples };
 }
+
+/** The running points challenges open to this company. */
+export const runningPointsChallenges = (
+  data: Pick<AppData, "challenges">,
+  companyId: Id,
+  today: WellnessDay,
+): Challenge[] =>
+  data.challenges.filter(
+    (challenge) =>
+      challenge.type === "points" && isOpenTo(challenge, companyId) && challengeState(challenge, today) === "running",
+  );
 
 /** Today's challenge: the first running points challenge they joined. */
 export const mainChallenge = (
@@ -140,12 +153,8 @@ export const mainChallenge = (
   companyId: Id,
   today: WellnessDay,
 ): Challenge | null =>
-  data.challenges.find(
-    (challenge) =>
-      challenge.type === "points" &&
-      isOpenTo(challenge, companyId) &&
-      challengeState(challenge, today) === "running" &&
-      profile.joinedChallengeIds.includes(challenge.id),
+  runningPointsChallenges(data, companyId, today).find((challenge) =>
+    profile.joinedChallengeIds.includes(challenge.id),
   ) ?? null;
 
 export function checkChallenge(

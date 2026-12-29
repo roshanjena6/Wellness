@@ -199,6 +199,7 @@ test("30 idle minutes sign the person out, with the reason", async ({ page }) =>
   await open(page, "/login");
   await page.getByRole("button", { name: /Jordan Pike/ }).click();
   await page.getByRole("link", { name: "Challenges" }).click();
+  await expect(page).toHaveURL("/challenges");
   await page.clock.fastForward("31:00");
   await expect(page).toHaveURL("/login");
   await expect(page.getByText("You were signed out after 30 minutes without activity.")).toBeVisible();

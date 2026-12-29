@@ -158,7 +158,7 @@ export function ProgramCard({ program, exercises, own, open, onToggle, onStart }
           ) : (
             <Button
               variant="primary"
-              aria-label={`Start ${program.title}`}
+              aria-label={`Start program: ${program.title}`}
               onClick={() => {
                 // The button is about to go, so keyboard focus moves to the one beside it.
                 if (onStart()) details.current?.focus({ preventScroll: true });

@@ -105,6 +105,9 @@ export const daysBetween = (from: WellnessDay, to: WellnessDay): number => dayNu
 export const formatDay = (day: WellnessDay, short = true): string =>
   formatDate({ epoch: dayNumber(day) * DAY, minuteOfDay: 0 }, short);
 
+/** "31 Dec" */
+export const formatShortDay = (day: WellnessDay): string => formatDay(day).replace(/^\w+ /, "");
+
 /** Which clock a role reads: the employee's own, the company's, or Brisbane. */
 export function zoneFor(
   role: Role,

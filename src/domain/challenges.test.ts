@@ -73,6 +73,7 @@ describe("leaderboards", () => {
     expect(result.rows[3]?.name).toBe("Red Dust");
     expect(result.rows[4]?.name).toBe("Tie 0");
     expect(result.place).toBe(17);
+    expect(result.total).toBeGreaterThan(17);
   });
   it("never carries ids, employers or real names", () => {
     expect(Object.keys(ranking("c1").rows[0] ?? {}).sort()).toEqual(["isYours", "name", "points"]);

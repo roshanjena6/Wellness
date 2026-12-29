@@ -3,6 +3,9 @@ import { AnimatePresence, motion } from "motion/react";
 import { usePageHeader } from "@/app/shell/pageHeader";
 import { Avatar } from "@/components/Avatar";
 import { Button } from "@/components/Button";
+import { AreaChartCard, BarChartCard, CompareBarsCard, DonutCard, KpiCard, KpiGrid, LineChartCard } from "@/components/charts";
+import { percent, type ChartState } from "@/components/charts/types";
+import { celebrate } from "@/components/celebration/store";
 import { ColourField } from "@/components/ColourField";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { Dropdown } from "@/components/Dropdown";
@@ -17,7 +20,7 @@ import { Medal } from "@/components/Medal";
 import { showError, showSuccess } from "@/components/messages/store";
 import { listItemMotion } from "@/components/motion/presets";
 import { Pager } from "@/components/Pager";
-import { PageGrid, Panel } from "@/components/Panel";
+import { PageGrid, PageRow, Panel } from "@/components/Panel";
 import { RecipePicture } from "@/components/RecipePicture";
 import { Switch } from "@/components/Switch";
 import { SegmentedButtons } from "@/components/Tabs";
@@ -78,8 +81,16 @@ export function ComponentsPage() {
           {([0, 1, 2, 3, 4] as const).map((icon) => (
             <Medal key={icon} icon={icon} earned={icon % 2 === 0} />
           ))}
+          <Button
+            onClick={() => {
+              celebrate({ name: "First workout", icon: 0 });
+            }}
+          >
+            Badge earned
+          </Button>
         </div>
       </Panel>
+      <Charts />
       <Panel>
         <h2>Exercise figures</h2>
         <div className={styles.row}>
@@ -110,6 +121,103 @@ export function ComponentsPage() {
         </ul>
       </Panel>
     </PageGrid>
+  );
+}
+
+const months = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function Charts() {
+  const [state, setState] = useState<ChartState>("ok");
+  const [changed, setChanged] = useState(false);
+  const shared = {
+    description: "Example figures.",
+    state,
+    onRetry: () => {
+      setState("ok");
+    },
+  };
+  const byMonth = { ...shared, xName: "Month", yName: "People", labels: months };
+  const last = changed ? 118 : 96;
+  const main = { name: "This period", colour: "chart-2", values: [60, 72, null, 81, 90, last] } as const;
+  const before = { name: "Period before", colour: "chart-muted", values: [40, 45, 52, 50, 61, 66], dashed: true } as const;
+  return (
+    <>
+      <PageRow className={styles.row}>
+        <SegmentedButtons
+          label="Chart state"
+          value={state}
+          options={[
+            { value: "ok", label: "Loaded" },
+            { value: "loading", label: "Loading" },
+            { value: "empty", label: "Empty" },
+            { value: "error", label: "Error" },
+          ]}
+          onChange={setState}
+        />
+        <Button
+          onClick={() => {
+            setChanged(!changed);
+          }}
+        >
+          Change data
+        </Button>
+      </PageRow>
+      <LineChartCard {...byMonth} span={7} title="Line with a gap" series={[main, before]} memoryKey="dev line" />
+      <LineChartCard
+        {...byMonth}
+        span={5}
+        title="Lime line, percent"
+        yName="Share"
+        max={100}
+        format={percent}
+        series={[{ name: "Rate", colour: "chart-3", values: [40, 45, 60, 55, 70, changed ? 90 : 75] }]}
+        memoryKey="dev percent"
+      />
+      <BarChartCard
+        {...byMonth}
+        span={7}
+        title="Bars with a target"
+        series={[main, { name: "Joined", colour: "chart-3", values: [20, 30, 28, 40, 44, 51] }]}
+        target={{ name: "Target", value: 100 }}
+        memoryKey="dev bars"
+      />
+      <AreaChartCard {...byMonth} span={5} title="Area" series={[{ ...main, values: [5, 9, 14, 22, 30, last / 2] }]} memoryKey="dev area" />
+      <CompareBarsCard
+        {...shared}
+        span={7}
+        title="Compare bars"
+        xName="Department"
+        labels={["Warehouse", "Linehaul", "Maintenance"]}
+        series={[
+          { name: "Active", colour: "chart-2", values: [82, 64, null] },
+          { name: "In a challenge", colour: "chart-3", values: [40, changed ? 60 : 38, 21] },
+        ]}
+        max={100}
+        format={percent}
+        memoryKey="dev compare"
+      />
+      <DonutCard
+        {...shared}
+        span={5}
+        title="Donut"
+        xName="Kind"
+        yName="People"
+        slices={[
+          { name: "Workouts", value: last, colour: "chart-1" },
+          { name: "Food", value: 60, colour: "chart-2" },
+          { name: "Community", value: 34, colour: "chart-3" },
+        ]}
+        middle={String(last + 94)}
+        middleName="people"
+        memoryKey="dev donut"
+      />
+      <PageRow>
+        <KpiGrid>
+          <KpiCard title="Activation rate" value={last / 1.5} unit="%" note="Up 4 points" state={state} memoryKey="dev kpi" />
+          <KpiCard title="Nothing yet" value={null} state={state} memoryKey="dev kpi none" />
+        </KpiGrid>
+      </PageRow>
+    </>
   );
 }
 

@@ -199,10 +199,10 @@ test("cards view is remembered, and 8 programs show on a page", async ({ page })
   await page.getByRole("button", { name: "Cards view" }).click();
   await page.reload();
   await expect(page.getByRole("button", { name: "Cards view" })).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: "Start Break-room movement" }).click();
+  await page.getByRole("button", { name: "Start program: Break-room movement" }).click();
   await expect(names.first()).toHaveText("Break-room movement");
   await expect(page.getByRole("button", { name: "Details of Break-room movement" })).toBeFocused();
-  await expect(page.getByRole("button", { name: "Start Break-room movement" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Start program: Break-room movement" })).toHaveCount(0);
   await page.getByRole("button", { name: "Next" }).click();
   await expect(names).toHaveText(["Extra 4"]);
   await page.getByRole("button", { name: "Details of Extra 4" }).click();
