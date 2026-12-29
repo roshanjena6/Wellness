@@ -24,7 +24,7 @@ export async function startUpdates(): Promise<void> {
     controlled = true;
   });
   try {
-    registration = await worker.register("/sw.js", { updateViaCache: "none" });
+    registration = await worker.register(`${import.meta.env.BASE_URL}sw.js`, { updateViaCache: "none" });
   } catch {
     return; // Private windows can refuse. The app still works online.
   }

@@ -34,3 +34,6 @@ Browser-only sign-in is for demonstration. Do not enter real passwords or employ
 - send every path that isn't a file to `index.html`
 - serve `manifest.webmanifest` as `application/manifest+json`
 - send `sw.js`, `index.html` and `manifest.webmanifest` with `Cache-Control: no-cache`. Files in `assets/` can be cached for a year.
+
+### GitHub Pages
+The demo is at https://roshanjena6.github.io/Wellness/, from the `gh-pages` branch. `npm run build:pages` makes `dist-pages/` for it, with `/Wellness/` in every address. That branch holds only the built files, so replace all of them to publish a new version.

@@ -96,7 +96,7 @@ test("the browser accepts the manifest and every icon", async ({ page, host, req
   expect(errors).toEqual([]);
   const manifest = JSON.parse(data ?? "{}") as Record<"icons" | "screenshots", { src: string; sizes: string }[]>;
   for (const { src, sizes } of [...manifest.icons, ...manifest.screenshots]) {
-    const response = await request.get(host.url + src);
+    const response = await request.get(new URL(src, `${host.url}/`).href);
     expect(response.ok(), src).toBe(true);
     const png = await response.body();
     expect(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, src).toBe(sizes);

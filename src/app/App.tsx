@@ -8,7 +8,7 @@ import { routes } from "./routes";
 import { useEndingMessage } from "./guards";
 import { useStorageMessages } from "./useStorageMessages";
 
-const router = createBrowserRouter(routes);
+const router = createBrowserRouter(routes, { basename: import.meta.env.BASE_URL });
 
 export function App() {
   useStorageMessages();

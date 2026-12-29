@@ -15,7 +15,7 @@ export default defineConfig({
         // Every page, the camera scanner, the font and the icons, so everything opens without internet.
         globPatterns: ["**/*.{html,js,css,json,svg,png,woff2,webmanifest}"],
         globIgnores: ["screenshots/**"],
-        navigateFallback: "/index.html",
+        navigateFallback: "index.html",
         clientsClaim: true,
         cleanupOutdatedCaches: true,
       },
