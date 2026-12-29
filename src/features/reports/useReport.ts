@@ -8,5 +8,5 @@ const hasFigures = (report: EngagementReport) => report.months.some(Boolean);
 
 export function useReport({ id, minGroupSize }: Company, period: Period, today: WellnessDay) {
   const ask = useCallback(() => analytics.engagement(id, period), [id, period]);
-  return useAnalytics([id, period, minGroupSize, today.slice(0, 7)].join(" "), ask, hasFigures);
+  return useAnalytics([id, minGroupSize, today.slice(0, 7)].join(" "), period, ask, hasFigures);
 }

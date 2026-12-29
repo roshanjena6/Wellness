@@ -1,9 +1,20 @@
+/* The dates change length. The note wraps inside itself, so the buttons never move. */
 .top {
   display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.6rem 1rem;
+}
+.top > :last-child {
+  flex: none;
+  max-width: 100%;
+  flex-wrap: nowrap;
+}
+@media (max-width: 1020px) {
+  .top {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }
 .note {
   display: flex;

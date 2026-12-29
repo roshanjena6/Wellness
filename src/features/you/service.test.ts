@@ -9,6 +9,7 @@ import {
   choosePreset,
   presetTimes,
   saveDay,
+  saveOwnDetails,
   setPreference,
   setQuietHours,
   setShiftEnabled,
@@ -26,6 +27,41 @@ beforeEach(async () => {
 afterEach(() => {
   closeSession();
   stop();
+});
+
+const details = {
+  firstName: " Jo ",
+  lastName: "Nguyen",
+  name: " JJ ",
+  gender: "non-binary",
+  age: 41,
+  heightCm: 180,
+  weightKg: 82.5,
+} as const;
+it("saves your details in the directory, the profile and the calculator", () => {
+  const { target, calculator } = mine();
+  expect(saveOwnDetails(details).ok).toBe(true);
+  expect(personIn(getData(), "jordan")).toMatchObject({ firstName: "Jo", lastName: "Nguyen" });
+  expect(mine()).toMatchObject({ name: "JJ", gender: "non-binary", target });
+  expect(mine().calculator).toEqual({ ...calculator, age: 41, heightCm: 180, weightKg: 82.5 });
+});
+it.each([
+  ["firstName", { firstName: " " }],
+  ["lastName", { lastName: "" }],
+  ["name", { name: " " }],
+  ["age", { age: 17 }],
+  ["heightCm", { heightCm: 221 }],
+  ["weightKg", { weightKg: Number.NaN }],
+])("refuses a wrong %s and saves nothing", (field, wrong) => {
+  const before = getData();
+  expect(saveOwnDetails({ ...details, ...wrong })).toMatchObject({ ok: false, field });
+  expect(getData()).toBe(before);
+});
+it("only changes details in the Employee role", () => {
+  openSession(personIn(getData(), "rev"), "company");
+  const before = getData();
+  expect(saveOwnDetails(details).ok).toBe(false);
+  expect(getData()).toBe(before);
 });
 
 it("a preset sets all five times", () => {

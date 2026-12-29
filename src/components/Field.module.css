@@ -68,7 +68,7 @@
 }
 .row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--field-min, 150px)), 1fr));
   gap: 0.9rem;
   margin: 0.7rem 0 1rem;
   align-items: end;

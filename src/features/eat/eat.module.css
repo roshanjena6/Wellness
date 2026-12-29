@@ -33,6 +33,17 @@
 .dayTotal {
   margin-top: 1rem;
 }
+/* A long day scrolls here, so the panel keeps its height. The padding leaves room for focus outlines. */
+.dayList {
+  position: relative;
+  max-height: 350px; /* Cuts a row in half, to show there is more. */
+  margin: 0.5rem -8px 0;
+  padding: 0 8px 6px;
+  overflow-y: auto;
+}
+.dayList > ul {
+  margin-top: 0;
+}
 .entryActions {
   display: flex;
   align-items: center;

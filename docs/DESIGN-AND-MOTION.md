@@ -16,7 +16,7 @@ Copy `reference/source/1-tokens.css` to `src/styles/tokens.css` unchanged.
 | Success, warning, error | `#21845B`, `#D69A31`, `#C64D4D` |
 
 - Use the `-text` versions of success, warning and error for words. The plain ones are too light to read as text.
-- Dark mode follows the device through `prefers-color-scheme`. `data-theme="light"` or `"dark"` on the root element overrides it.
+- Dark mode follows the device through `prefers-color-scheme`. `data-theme="light"` or `"dark"` on the root element overrides it. People choose this under Your account → Appearance.
 - Company branding sets only `--brand`, `--on-brand`, `--brand-edge` and `--brand-2`, at runtime. It changes the logo tile, primary buttons and the menu marker, nothing else. Coach and Platform admin always use the WorkWell colours, except on Platform admin's People page, which shows the chosen company's brand.
 - `--on-brand` is white or black, whichever has more contrast with the brand colour. `--brand-edge` shows a border when the brand colour has under 3:1 contrast with the surface.
 
@@ -126,11 +126,13 @@ Import from `motion/react`. Put these in `src/components/motion/presets.ts`. "Sp
 | Charts | First view draws from the left or grows from zero. A data change moves from old to new | 1s, then 0.6s | Recharts animation props |
 | Below the screen | Numbers, bars and charts wait until visible | once | `useInView` |
 | Dropdown | Fade, `scale: .95 → 1`, `y: -8 → 0`. Phones: `y: 60 → 0` | Spring .16, .28 | `AnimatePresence` |
+| Form dialog | Fade, `scale: .95 → 1`, `y: 16 → 0`. Phones: `y: 60 → 0` | Spring .16, .28. Out 0.18s | `AnimatePresence` |
 | Error toast | In: `x: 60 → 0` and fade. Out: `x: 40` and fade. Repeat: shake `[0,-7,7,-4,0]` | Spring .2, .4. Out 0.2s. Shake 0.35s | `AnimatePresence` |
 | Badge earned | Shade fades in, the medal spins from -140° and scales from 0, 18 strips fly out, the text rises, then everything fades | Medal spring .42, .7. Strips 1.25s. Total 2.3s | overlay with `AnimatePresence` |
 | Exercise demo | Moves between two poses, 4 half-turns, then stops | 1.05s each, ease in-out | `animate()` with `repeat: 3` |
 | Mouse over the sky | Hills move up to 13px, stars 7px the other way | Spring 0, .9 | `useSpring` |
 | Button press | `scale: .96` | 0.18s | `whileTap` |
+| Theme change | The new colours spread in a circle from the button pressed | 0.75s, ease `[.22,.8,.2,1]` | `animate()` with a view transition. Browsers without one change at once |
 | Program card hover | Lifts 3px, and its dots light up one by one | 0.35s | `whileHover` |
 
 **Reduced motion:** wrap the app in `<MotionConfig reducedMotion="user">`, and set custom value animations straight to their end. The badge moment becomes a normal success message. Nothing may depend on an animation finishing.

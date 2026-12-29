@@ -4,6 +4,7 @@ import { changeRole, checkLayout, main, open, saved, startSignedIn, startWith } 
 test("a program is checked, published, edited and hidden, and employees see each change", async ({ page }) => {
   await startSignedIn(page, "coach");
   await open(page, "/coach/programs");
+  await page.getByRole("button", { name: "New program" }).click();
   await page.getByLabel("Title").fill("Wind down");
   await page.getByRole("button", { name: "Publish program" }).click();
   await expect(page.getByRole("alert")).toContainText(
@@ -14,8 +15,8 @@ test("a program is checked, published, edited and hidden, and employees see each
   await page.getByRole("switch", { name: "Goblet squat" }).click();
   await page.getByRole("button", { name: "Publish program" }).click();
   await expect(page.getByText("Program published")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "New program" })).toBeFocused();
-  await expect(page.getByLabel("Title")).toHaveValue("");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "New program" })).toBeFocused();
 
   await page.getByRole("button", { name: "Edit Wind down" }).click();
   await expect(page.getByLabel("Title")).toBeFocused();
@@ -45,6 +46,7 @@ test("an exercise is added, reaches the library, and can be edited", async ({ pa
   await startSignedIn(page, "coach");
   await open(page, "/coach/exercises");
   await expect(page.getByText("None yet. The library starts with 8 built-in exercises.")).toBeVisible();
+  await page.getByRole("button", { name: "New exercise" }).click();
   await page.getByLabel("Name").fill("Band pull-apart");
   await page.getByLabel("Muscle group").fill("Back");
   await page.getByLabel("Gear").selectOption("Band");
@@ -70,6 +72,7 @@ test("an exercise is added, reaches the library, and can be edited", async ({ pa
 test("a recipe with a photo is shrunk, and shows for employees", async ({ page }) => {
   await startSignedIn(page, "coach");
   await open(page, "/coach/recipes");
+  await page.getByRole("button", { name: "New recipe" }).click();
   await page.getByLabel("Title").fill("Rice and eggs");
   await page.getByRole("button", { name: "Publish recipe" }).click();
   await expect(page.getByRole("alert")).toContainText("Fill in every field to publish");
@@ -104,6 +107,7 @@ test("a recipe with a photo is shrunk, and shows for employees", async ({ page }
 test("a meal plan reaches employees, and a hidden recipe stays in it", async ({ page }) => {
   await startSignedIn(page, "coach");
   await open(page, "/coach/meal-plans");
+  await page.getByRole("button", { name: "New meal plan" }).click();
   await page.getByRole("button", { name: "Publish meal plan" }).click();
   await expect(page.getByRole("alert")).toContainText("Add a name");
   await page.getByLabel("Name").fill("Rotating roster");
@@ -116,7 +120,10 @@ test("a meal plan reaches employees, and a hidden recipe stays in it", async ({ 
   await page.getByRole("link", { name: "Recipes" }).click();
   await page.getByRole("button", { name: "Hide Overnight oats with banana" }).click();
   await page.getByRole("link", { name: "Meal plans" }).click();
+  await page.getByRole("button", { name: "New meal plan" }).click();
   await expect(page.getByRole("group", { name: "Meal 1" }).getByLabel("Recipe")).not.toContainText("Overnight oats");
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.getByRole("button", { name: "Edit Rotating roster" }).click();
   await expect(page.getByRole("group", { name: "Meal 1" }).getByLabel("Recipe")).toHaveValue("r1");
   await saved(page);
@@ -129,4 +136,8 @@ test("a meal plan reaches employees, and a hidden recipe stays in it", async ({ 
   await expect(main(page)).not.toContainText("Overnight oats with banana");
 });
 
-for (const path of ["programs", "exercises", "recipes", "meal-plans"]) checkLayout("coach", `/coach/${path}`);
+for (const path of ["programs", "exercises", "recipes", "meal-plans"])
+  checkLayout("coach", `/coach/${path}`, async (page) => {
+    await main(page).getByRole("button", { name: /^New / }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+  });

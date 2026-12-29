@@ -55,7 +55,8 @@ interface SegmentedProps<T extends string> {
   label: string;
   options: readonly Segment<T>[];
   value: T;
-  onChange: (value: T) => void;
+  /** `button` is the one pressed. */
+  onChange: (value: T, button: HTMLButtonElement) => void;
   /** "tabs" is the larger style used for choices inside a panel. */
   look?: "segment" | "tabs";
 }
@@ -86,8 +87,8 @@ export function SegmentedButtons<T extends string>({
           className={tabs ? styles.tab : styles.segment}
           aria-pressed={option.value === value}
           aria-label={option.icon ? option.label : undefined}
-          onClick={() => {
-            onChange(option.value);
+          onClick={({ currentTarget }) => {
+            onChange(option.value, currentTarget);
           }}
         >
           {option.value === value && (

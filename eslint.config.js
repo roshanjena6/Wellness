@@ -9,7 +9,7 @@ const storage = ["localStorage", "sessionStorage", "indexedDB"].map((name) => ({
 }));
 
 export default tseslint.config(
-  { ignores: ["dist", "dist-e2e", "reference", "node_modules", "test-results", "playwright-report"] },
+  { ignores: [".claude", "dist", "dist-e2e", "reference", "node_modules", "test-results", "playwright-report"] },
   js.configs.recommended,
   ...tseslint.configs.strict,
   {

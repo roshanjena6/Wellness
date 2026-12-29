@@ -153,9 +153,11 @@ describe("the platform overview", () => {
     expect(overview.previous).toHaveLength(6);
     expect(platformReport(data, LAST_MONTH, 12).previous).toBeNull();
   });
-  it("gives a hidden company a name and nothing else", () => {
+  it("gives a hidden company a name, and says only whether it has anybody", () => {
     const hidden = platformReport(withCompany(data, "d", { minGroupSize: 25 }), LAST_MONTH, 3);
-    expect(hidden.companies.at(-1)).toEqual({ id: "d", name: "Pelican Bay Foods", hidden: true });
+    expect(hidden.companies.at(-1)).toEqual({ id: "d", name: "Pelican Bay Foods", hidden: true, empty: false });
+    const nobody = platformReport(withCompany(data, "d", { sampleDepartments: [] }), LAST_MONTH, 3);
+    expect(nobody.companies.at(-1)).toMatchObject({ hidden: true, empty: true });
   });
 });
 

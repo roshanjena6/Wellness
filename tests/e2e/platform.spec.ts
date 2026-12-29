@@ -34,6 +34,7 @@ test("the overview shows the totals, changes with the dates, and recovers from a
 test("a new company starts empty and separate", async ({ page }) => {
   await startSignedIn(page, "super");
   await open(page, "/platform/companies");
+  await page.getByRole("button", { name: "Add a company" }).click();
   await page.getByLabel("Name").fill("red gum logistics");
   await page.getByRole("button", { name: "Add company" }).click();
   await expect(page.getByRole("alert")).toContainText("A company with that name already exists");
@@ -47,10 +48,14 @@ test("a new company starts empty and separate", async ({ page }) => {
   const tiles = page.getByRole("list", { name: "Companies" }).getByRole("listitem");
   await expect(tiles).toHaveCount(5);
   await expect(tiles.last()).toContainText("Sydney time. Joined Dec 2026.");
-  await expect(page.getByLabel("Name")).toHaveValue("");
+  await expect(tiles.last()).toContainText("0 people, 0 active");
+  await expect(tiles.first()).toContainText("4 people, ");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 
   await goTo(page, "Overview");
-  await expect(main(page)).toContainText("No activity yet at Acme Mining.");
+  const engagement = page.locator("section").filter({ has: page.getByRole("heading", { name: "Engagement by company" }) });
+  await expect(engagement).toContainText("Acme Mining (no people yet)");
+  if (process.env["SHOTS"]) await engagement.screenshot({ path: `${process.env["SHOTS"]}/engagement.png` });
   await expect(kpi(page, "Companies")).toContainText("2 joined in this period");
   await expect(kpi(page, "Total employees")).toContainText("499");
 
@@ -72,13 +77,18 @@ test("a new company starts empty and separate", async ({ page }) => {
   await expect(main(page)).not.toContainText("Kim Lee");
   await chooseCompany(page, /Acme Mining/);
 
+  await goTo(page, "Companies");
+  await expect(tiles.last()).toContainText("1 person, 0 active");
+  await goTo(page, "Overview");
+  await expect(engagement).toContainText("Acme Mining (groups too small to show)");
+
   // The company's own pages are empty too.
   await saved(page);
   await changeRole(page, "company");
   await open(page, "/company/documents");
   await expect(page.getByText("No documents yet.")).toBeVisible();
   await goTo(page, "Challenges");
-  await expect(page.getByText("None yet. Publish one above.")).toBeVisible();
+  await expect(page.getByText("None yet. Choose New challenge to publish one.")).toBeVisible();
   await goTo(page, "Announcements");
   await expect(page.getByText("Nothing sent yet.")).toBeVisible();
   await goTo(page, "Reports");
@@ -93,12 +103,13 @@ test("a company is renamed, suspended and reactivated", async ({ page }) => {
   await open(page, "/platform/companies");
   await page.getByRole("button", { name: "Edit Red Gum Logistics" }).click();
   const tile = page.getByRole("list", { name: "Companies" }).getByRole("listitem").first();
-  await tile.getByLabel("Name").fill("Pelican Bay Foods");
-  await tile.getByRole("button", { name: "Save company" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Name").fill("Pelican Bay Foods");
+  await dialog.getByRole("button", { name: "Save company" }).click();
   await expect(page.getByRole("alert")).toContainText("A company with that name already exists");
-  await tile.getByLabel("Name").fill("Red Gum Freight");
-  await tile.getByLabel("Time zone").selectOption("Darwin");
-  await tile.getByRole("button", { name: "Save company" }).click();
+  await dialog.getByLabel("Name").fill("Red Gum Freight");
+  await dialog.getByLabel("Time zone").selectOption("Darwin");
+  await dialog.getByRole("button", { name: "Save company" }).click();
   await expect(page.getByText("Company saved")).toBeVisible();
   await expect(tile).toContainText("Darwin time.");
   await expect(page.getByRole("button", { name: "Edit Red Gum Freight" })).toBeFocused();
@@ -120,10 +131,12 @@ test("a company is renamed, suspended and reactivated", async ({ page }) => {
 test("platform challenges and badges reach every company", async ({ page }) => {
   await startSignedIn(page, "super");
   await open(page, "/platform/challenges");
+  await page.getByRole("button", { name: "New challenge" }).click();
   await page.getByLabel("Title").fill("January reset");
   await page.getByLabel("How it’s ranked").selectOption("company");
   await page.getByRole("button", { name: "Publish challenge" }).click();
   await expect(page.getByText("Challenge published")).toBeVisible();
+  await page.getByRole("button", { name: "New badge" }).click();
   await page.getByRole("button", { name: "Add badge" }).click();
   await expect(page.getByRole("alert")).toContainText("Add a name and a number");
   await page.getByLabel("Name", { exact: true }).fill("Ten meals");
@@ -144,6 +157,8 @@ test("platform challenges and badges reach every company", async ({ page }) => {
 test("documents and announcements go to everyone, and the audit log has every company", async ({ page }) => {
   await startSignedIn(page, "super");
   await open(page, "/platform/documents");
+  await page.getByRole("button", { name: "Add a document" }).click();
+  await expect(page.getByLabel("Title")).toBeVisible();
   await expect(page.getByLabel("Who can see it")).toHaveCount(0);
   await page.getByLabel("Title").fill("Hydration");
   await page.getByLabel("Text (optional)").fill("Drink water.");

@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import type { AppData, LibraryDocument } from "../../src/domain/types";
-import { changeRole, open, personIn, startSignedIn, startWith } from "./helpers";
+import { changeRole, open, personIn, saved, startSignedIn, startWith } from "./helpers";
 
 const posts = (page: Page) => page.getByRole("list", { name: "Posts", exact: true }).locator(":scope > li");
 const main = (page: Page) => page.getByRole("main");
@@ -212,6 +212,36 @@ test("another company sees its own documents, not these", async ({ page }) => {
   const list = page.getByRole("list", { name: "Documents" });
   await expect(list).toContainText("Staff kitchen hours");
   await expect(list).not.toContainText("Depot gym access");
+});
+
+test("your details are saved, and used on Today, Targets and in the directory", async ({ page }) => {
+  await startSignedIn(page, "employee", "jordan");
+  await open(page, "/you");
+  await page.getByLabel("First name").fill("");
+  await page.getByRole("button", { name: "Save my details" }).click();
+  await expect(page.getByRole("alert")).toContainText("Enter your first name");
+  await expect(page.getByLabel("First name")).toBeFocused();
+  await page.getByLabel("First name").fill("Jo");
+  await page.getByLabel("Last name").fill("Nguyen");
+  await page.getByLabel("Preferred name").fill("JJ");
+  await page.getByLabel("Gender").selectOption("Non-binary");
+  await page.getByLabel("Weight (kg)").fill("300");
+  await page.getByRole("button", { name: "Save my details" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "Enter a weight from 35 to 250 kg" })).toBeVisible();
+  await expect(page.getByLabel("Last name")).toHaveValue("Nguyen");
+  await page.getByLabel("Weight (kg)").fill("82.5");
+  await page.getByRole("button", { name: "Save my details" }).click();
+  await expect(page.getByText("Your details are saved")).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByLabel("Gender")).toHaveValue("non-binary");
+  await expect(page.getByLabel("Weight (kg)")).toHaveValue("82.5");
+  await page.getByRole("link", { name: "Open Targets" }).click();
+  await expect(page.getByLabel("Weight (kg)")).toHaveValue("82.5");
+  await page.getByRole("link", { name: "Today" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(", JJ");
+  const person = (await saved(page)).people.find(({ id }) => id === "jordan");
+  expect(person).toMatchObject({ firstName: "Jo", lastName: "Nguyen" });
 });
 
 test("shift times, presets and the strip are saved", async ({ page }) => {

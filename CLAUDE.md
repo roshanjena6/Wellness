@@ -54,7 +54,9 @@ No Tailwind, no UI component library, no CSS-in-JS. Styles are CSS Modules that 
 - What every company shares (content, badges) and the companies themselves start with `platformWide(action)` in the same file. Record it with scope "all", or with the company’s id when it is about one company.
 - The People, Announcements, Challenges and Documents admin pages, and `AuditTable`, serve both the Company admin and the Platform admin.
 - Report pages ask through `useAnalytics` and share `src/features/reports/parts.tsx`. Overview shows fewer active users than the prototype because it hides a group that is small in any month shown, as DATA-AND-RULES.md section 11 says.
-- Wide tables use `ScrollTable`. Pages with one form above a list use `useEditor`.
+- Wide tables use `ScrollTable`.
+- Adding to a list and editing an item open a `Dialog` (`src/components/Dialog.tsx`), never a form inside the list or above it. `useEditor` holds what is open. The form ends with `FormActions`, which adds Cancel in a dialog. This replaces the prototype’s inline forms, at the client’s request.
+- When only the period of a report changes, `useAnalytics` keeps the old figures on screen until the new ones arrive. Label figures with `shown`, not the chosen period.
 - Built tabs go in `tabPages` in `src/app/routes.tsx`, each as a lazy import, so a page loads only when it is opened. The page starts afresh when the profile or company changes.
 - Built pages without tabs go in `builtPages` in the same file. Those that write their own title or subtitle go in `ownTitlePages`, and start afresh by keying on the profile themselves.
 - Community pages read only through `src/features/community/useCommunity.ts`, which leaves out profile ids. An id leads to an employer, so never pass one to a component there.
@@ -66,6 +68,7 @@ No Tailwind, no UI component library, no CSS-in-JS. Styles are CSS Modules that 
 - `src/features/install` has the install card, the update message and service worker registration (`updates.ts`). Only the built app has a service worker, and only a click on Update reloads the page. `npm run build` makes the worker from the settings in `vite.config.ts`.
 - `reference/pwa/` was never supplied, so `public/manifest.webmanifest` was written from REQUIREMENTS.md section 12 and `scripts/make-icons.mjs` draws the icons from `public/favicon.svg`.
 - Import my data reads the file in `src/data/exportedData.ts` and applies it with `replaceOwnData` (`src/domain/myData.ts`).
+- `src/features/appearance/themeStore.ts` owns the theme (Match device, Light or Dark). It is a choice for this browser in `workwell:ui`, so Reset demo keeps it. A script in `index.html` puts it on before the first paint. The prototype has no such setting.
 - Links to other websites use `OutsideLink`, which says when the person is offline.
 - Browser tests run against builds, never the dev server, because Chrome runs out of resources after about 50 pages from it. Playwright builds `dist`, which `tests/e2e/production.spec.ts` serves itself to test offline use and updates, and `dist-e2e` (mode `e2e`), which keeps `/dev/components`.
 - `tests/e2e/everyPage.spec.ts` checks every page for dead buttons, broken links, keyboard reach, reduced motion and small controls. Add a new page to the lists at its top. `prototype.spec.ts` has the checks from `reference/prototype-tests.py` that no other file makes.

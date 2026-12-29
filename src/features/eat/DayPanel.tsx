@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Button } from "@/components/Button";
 import { AnimatedNumber, ProgressBar } from "@/components/Gauges";
 import { Icon } from "@/components/Icon";
@@ -32,6 +32,12 @@ export function DayPanel({
   const day = addDays(today, -daysBack);
   const entries = newestFirst(foodOn(profile.foodLog, day));
   const { calories } = totalOf(entries);
+  const list = useRef<HTMLDivElement>(null);
+  const newest = entries[0]?.id;
+  // New food goes on top, so the list goes back up to show it.
+  useEffect(() => {
+    list.current?.scrollTo({ top: 0 });
+  }, [newest, day]);
   const energy = (value: number) => formatEnergy(value, energyUnit);
   const arrow = (label: string, change: number, disabled: boolean) => (
     <Button
@@ -62,49 +68,53 @@ export function DayPanel({
       <p className="muted">{target ? `of ${energy(target.calories)}` : "logged"}</p>
       {target && <ProgressBar value={calories} max={target.calories} label={null} memoryKey={`${id} food target`} />}
       {entries.length === 0 && <p>Nothing logged. Add food and it goes on this day.</p>}
-      <ItemList key={day}>
-        {entries.map((entry) => (
-          <Item
-            key={entry.id}
-            action={
-              <div className={styles.entryActions}>
-                <div className={styles.servings}>
-                  <ServingsInput
-                    label={`Serves of ${entry.name}`}
-                    hideLabel
-                    value={entry.servings}
-                    min={0.25}
-                    max={20}
-                    step={0.25}
-                    save={(servings) => changeServings(entry.id, servings)}
-                  />
-                </div>
-                <Button
-                  variant="text"
-                  aria-label={`Delete ${entry.name}`}
-                  onClick={() => {
-                    const result = deleteFood(entry.id);
-                    if (!result.ok) {
-                      showError(result);
-                      return;
-                    }
-                    showSuccess("Food deleted");
-                    heading.current?.focus({ preventScroll: true });
-                  }}
-                >
-                  Delete
-                </Button>
-              </div>
-            }
-          >
-            <strong>{entry.name}</strong>
-            <span className="muted small">
-              {energy(entry.calories * entry.servings)}. {entry.meal}
-              {daysBack === 0 && `, ${formatMinutes(toLocalTime(entry.loggedAt, timeZone).minuteOfDay)}`}
-            </span>
-          </Item>
-        ))}
-      </ItemList>
+      {entries.length > 0 && (
+        <div ref={list} className={styles.dayList} role="region" aria-label="Logged food" tabIndex={0}>
+          <ItemList key={day}>
+            {entries.map((entry) => (
+              <Item
+                key={entry.id}
+                action={
+                  <div className={styles.entryActions}>
+                    <div className={styles.servings}>
+                      <ServingsInput
+                        label={`Serves of ${entry.name}`}
+                        hideLabel
+                        value={entry.servings}
+                        min={0.25}
+                        max={20}
+                        step={0.25}
+                        save={(servings) => changeServings(entry.id, servings)}
+                      />
+                    </div>
+                    <Button
+                      variant="text"
+                      aria-label={`Delete ${entry.name}`}
+                      onClick={() => {
+                        const result = deleteFood(entry.id);
+                        if (!result.ok) {
+                          showError(result);
+                          return;
+                        }
+                        showSuccess("Food deleted");
+                        heading.current?.focus({ preventScroll: true });
+                      }}
+                    >
+                      Delete
+                    </Button>
+                  </div>
+                }
+              >
+                <strong>{entry.name}</strong>
+                <span className="muted small">
+                  {energy(entry.calories * entry.servings)}. {entry.meal}
+                  {daysBack === 0 && `, ${formatMinutes(toLocalTime(entry.loggedAt, timeZone).minuteOfDay)}`}
+                </span>
+              </Item>
+            ))}
+          </ItemList>
+        </div>
+      )}
     </Panel>
   );
 }

@@ -11,10 +11,12 @@ export interface EnergyEstimate {
   target: number;
 }
 
+export const bodyLimits = { age: [18, 90], heightCm: [130, 220], weightKg: [35, 250] } as const;
+
 /** Mifflin-St Jeor. */
 export function estimateEnergy(input: CalculatorInput): Result<EnergyEstimate> {
   const { age, heightCm, weightKg, formula, activity, goal } = input;
-  if (!between(age, 18, 90) || !between(heightCm, 130, 220) || !between(weightKg, 35, 250))
+  if (!between(age, ...bodyLimits.age) || !between(heightCm, ...bodyLimits.heightCm) || !between(weightKg, ...bodyLimits.weightKg))
     return refuse("Enter an age from 18 to 90, height from 130 to 220 cm and weight from 35 to 250 kg.");
   const resting = 10 * weightKg + 6.25 * heightCm - 5 * age + formulaConstant[formula];
   const withActivity = resting * activity;

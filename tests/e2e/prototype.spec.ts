@@ -126,6 +126,7 @@ test("long histories keep a short pager, and changing page clears an error", asy
   for (const name of ["Sets", "Reps", "Minutes"]) await page.getByLabel(name, { exact: true }).fill("");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByRole("alert")).toHaveCount(1);
+  await page.getByRole("button", { name: "Cancel" }).click();
   await page.evaluate(() => {
     window.scrollTo(0, 300);
   });
@@ -194,6 +195,7 @@ test("a comment tells the author, and only display names show", async ({ page })
 test("a new food badge is earned from what is already logged", async ({ page }) => {
   await startSignedIn(page, "super");
   await open(page, "/platform/challenges");
+  await page.getByRole("button", { name: "New badge" }).click();
   await page.getByLabel("Name", { exact: true }).fill("First meal");
   await page.getByLabel("Earned for").selectOption("food");
   await page.getByLabel("How many").fill("1");
@@ -277,16 +279,20 @@ test("signing in, choosing a role and logging food work with the keyboard alone"
   await page.keyboard.type("Shift2026!");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL("/today");
+  // Each page moves focus to its title once it is ready.
+  await expect(page.getByRole("heading", { level: 1, name: /Jordan/ })).toBeFocused();
   await page.getByRole("button", { name: /^Role/ }).focus();
   await page.keyboard.press("Enter");
   await page.keyboard.type("coach");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL("/coach/programs");
+  await expect(page.getByRole("heading", { level: 1, name: "Programs" })).toBeFocused();
   await page.getByRole("button", { name: /^Role/ }).focus();
   await page.keyboard.press("Space");
   await page.keyboard.press("Home");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL("/today");
+  await expect(page.getByRole("heading", { level: 1, name: /Jordan/ })).toBeFocused();
   await page.getByRole("link", { name: "Eat" }).focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL("/eat/log");
@@ -298,6 +304,31 @@ test("signing in, choosing a role and logging food work with the keyboard alone"
   await page.getByLabel("Serves", { exact: true }).focus();
   await page.keyboard.press("Enter");
   await expect(page.getByText("Muesli bar logged")).toBeVisible();
+});
+
+test("a menu opened while the page is still changing keeps the keyboard", async ({ page }) => {
+  // Opens the menu at the moment the address changes, before the new page is drawn.
+  await page.addInitScript(() => {
+    let opened = false;
+    for (const change of ["pushState", "replaceState"] as const) {
+      const original = history[change].bind(history);
+      history[change] = (...values: Parameters<History["pushState"]>) => {
+        original(...values);
+        if (opened || location.pathname !== "/coach/programs") return;
+        opened = true;
+        document.querySelector<HTMLElement>('[aria-label^="Role"]')?.click();
+      };
+    }
+  });
+  await startSignedIn(page);
+  await open(page, "/today");
+  await page.getByRole("button", { name: /^Role/ }).click();
+  await page.getByRole("option", { name: /^Coach/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Programs" })).toBeVisible();
+  await expect(page.getByRole("listbox")).toBeFocused();
+  await page.keyboard.press("Home");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL("/today");
 });
 
 for (const colorScheme of ["light", "dark"] as const)

@@ -50,6 +50,37 @@ test("searches, logs and changes food, and the total follows at once", async ({ 
   await expect(page.getByText("No match. Add it as your own food below.")).toBeVisible();
 });
 
+for (const width of [1360, 390])
+  test(`a long day scrolls inside its panel at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await startWith(page, (data) => {
+      const log = data.profiles["profile-a"]?.foodLog ?? [];
+      const entry = [...log].sort((a, b) => b.loggedAt.localeCompare(a.loggedAt))[0];
+      if (!entry) throw new Error("No food in the sample data");
+      for (let extra = 0; extra < 15; extra++) log.push({ ...entry, id: `extra-${extra}`, name: `Extra ${extra}` });
+    });
+    await open(page, "/eat/log");
+    const list = page.getByRole("region", { name: "Logged food" });
+    const panel = page.locator("section").filter({ has: list });
+    const height = async () => Math.round((await panel.boundingBox())?.height ?? 0);
+    const rows = list.getByRole("listitem");
+    await expect(list).toBeVisible();
+    const [count, before] = [await rows.count(), await height()];
+    expect(count).toBeGreaterThan(15);
+    expect(await list.evaluate((box) => box.scrollHeight - box.clientHeight)).toBeGreaterThan(100);
+    await rows.last().scrollIntoViewIfNeeded();
+    expect(await list.evaluate((box) => box.scrollTop)).toBeGreaterThan(100);
+
+    await page.getByRole("button", { name: "Add Banana" }).click();
+    await page.getByRole("button", { name: "Log food" }).click();
+    await expect(rows).toHaveCount(count + 1);
+    // The new food is on top, and the list goes back up to it.
+    await expect.poll(() => list.evaluate((box) => box.scrollTop)).toBe(0);
+    await expect(rows.first()).toContainText("Banana");
+    await expect.poll(height).toBe(before);
+    if (process.env["SHOTS"]) await page.screenshot({ path: `${process.env["SHOTS"]}/long-day-${width}.png`, fullPage: true });
+  });
+
 test("the arrows go back 30 days, and new food goes on the day shown", async ({ page }) => {
   await open(page, "/eat/log");
   const earlier = page.getByRole("button", { name: "Earlier day" });

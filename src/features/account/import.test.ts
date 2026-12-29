@@ -77,6 +77,7 @@ describe("Import my data", () => {
     const content = changed((file) => {
       file.schemaVersion = 1;
       delete file.profile["badgesInitialised"];
+      delete file.profile["gender"];
     });
     expect((await check(content)).ok).toBe(true);
   });

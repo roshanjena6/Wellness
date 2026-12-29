@@ -19,6 +19,8 @@ export interface CartesianCardProps extends ChartBasics {
   missing?: string;
   /** 100 for percentages. */
   max?: number;
+  /** Shows the legend for one series too, when others come and go and the card must keep its height. */
+  keepLegend?: boolean;
   /** Room for the numbers on the left. */
   axisWidth?: number;
 }
@@ -36,7 +38,7 @@ const tickStyle = { fill: "var(--color-text-muted)" };
 /** Lines, bars and areas share their axes, tooltip, keyboard control and table. */
 export function CartesianCard({ kind, ...props }: CartesianCardProps & { kind: Kind }) {
   const { title, summary, labels, fullLabels = labels, series, target, xName, yName, max, memoryKey } = props;
-  const { state = "ok", format = whole, missing = "No data", axisWidth = 44 } = props;
+  const { state = "ok", format = whole, missing = "No data", axisWidth = 44, keepLegend = false } = props;
   const numbers = series.flatMap((item) => item.values.map((value) => value ?? 0));
   const axis = axisFor(target ? [...numbers, target.value] : numbers, max);
   const step = ({ width }: Size) => (width - axisWidth - RIGHT) / labels.length;
@@ -72,7 +74,7 @@ export function CartesianCard({ kind, ...props }: CartesianCardProps & { kind: K
         ]),
       }}
     >
-      {legend.length > 1 && <Legend items={legend} />}
+      {(keepLegend || legend.length > 1) && <Legend items={legend} />}
       <ChartSurface
         title={title}
         {...(summary && { summary })}

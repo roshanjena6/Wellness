@@ -1,8 +1,7 @@
-import type { Ref } from "react";
+import { Dialog, FormActions } from "@/components/Dialog";
 import { Field, FieldRow, Select } from "@/components/Field";
-import layout from "@/components/layout.module.css";
 import { showSuccess } from "@/components/messages/store";
-import { PageGrid, Panel } from "@/components/Panel";
+import { PageGrid } from "@/components/Panel";
 import { useEditor } from "@/components/useEditor";
 import { useForm } from "@/components/useForm";
 import { useDataStore } from "@/data/stores/dataStore";
@@ -10,39 +9,41 @@ import { recipesFor, STARTING_MEALS } from "@/domain/content";
 import { MEAL_TIMES, PLAN_NAME_LIMIT } from "@/domain/food";
 import type { MealPlan, Recipe } from "@/domain/types";
 import styles from "./coach.module.css";
-import { chosen, ContentList, FormButtons, numberIn, optionsFrom } from "./parts";
+import { chosen, ContentList, numberIn, optionsFrom } from "./parts";
 import { saveMealPlan } from "./service";
 
 export function MealPlanContentPage() {
   const plans = useDataStore((state) => state.data.mealPlans);
   const recipes = useDataStore((state) => state.data.recipes);
-  const { id, key, form, heading, edit, done } = useEditor();
+  const { id, adding, add, edit, close } = useEditor();
   const editing = plans.find((item) => item.id === id) ?? null;
   return (
     <PageGrid>
-      <Panel>
-        <h2 ref={heading} tabIndex={-1} className={layout.landing}>
-          {editing ? "Edit meal plan" : "New meal plan"}
-        </h2>
-        <MealPlanForm key={key} ref={form} plan={editing} recipes={recipes} onDone={done} />
-      </Panel>
       <ContentList
         heading="All meal plans"
         kind="mealPlans"
         items={plans.map((plan) => ({ ...plan, title: plan.name }))}
+        add="New meal plan"
+        onAdd={add}
         onEdit={edit}
-      />
+      >
+        <Dialog
+          open={adding || !!editing}
+          title={editing ? "Edit meal plan" : "New meal plan"}
+          onClose={close}
+        >
+          <MealPlanForm plan={editing} recipes={recipes} onDone={close} />
+        </Dialog>
+      </ContentList>
     </PageGrid>
   );
 }
 
 function MealPlanForm({
-  ref,
   plan,
   recipes,
   onDone,
 }: {
-  ref: Ref<HTMLFormElement>;
   plan: MealPlan | null;
   recipes: readonly Recipe[];
   onDone: () => void;
@@ -65,7 +66,7 @@ function MealPlanForm({
     },
   });
   return (
-    <form {...form} ref={ref}>
+    <form {...form}>
       <div className={styles.fields}>
         <div className={styles.name}>
           <Field
@@ -94,7 +95,7 @@ function MealPlanForm({
           </div>
         ))}
       </div>
-      <FormButtons submit={plan ? "Save meal plan" : "Publish meal plan"} onCancel={plan && onDone} />
+      <FormActions submit={plan ? "Save meal plan" : "Publish meal plan"} />
     </form>
   );
 }

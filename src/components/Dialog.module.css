@@ -1,0 +1,120 @@
+/* Level with popovers, which open later and so sit on top. Messages are above both. */
+.shade {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: color-mix(in srgb, var(--night-ink) 55%, transparent);
+}
+.surface {
+  --field-min: 220px;
+  display: flex;
+  flex-direction: column;
+  width: min(720px, 100%);
+  max-height: calc(100dvh - 48px);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-pop);
+}
+.surface:focus {
+  outline: none;
+}
+.narrow {
+  width: min(480px, 100%);
+}
+.top {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 18px 18px 14px 28px;
+  border-bottom: 1px solid var(--color-border);
+}
+.title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--color-text-muted);
+}
+.close:hover {
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+}
+.asking {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 12px 28px;
+  background: var(--color-warning-bg);
+}
+.choices {
+  display: flex;
+  gap: 0.6rem;
+}
+.body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 20px 28px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* A field that takes focus stops above the buttons, not behind them. */
+  scroll-padding: 40px 0 100px;
+}
+.actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  gap: 0.6rem;
+  margin: 20px -28px 0;
+  padding: 14px 28px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+.plain {
+  margin: 1rem 0 0.4rem;
+}
+@media (max-width: 760px) {
+  .shade {
+    place-items: end center;
+    padding: 24px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+  .surface {
+    max-height: calc(100dvh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  }
+  .top {
+    padding: 12px 10px 10px 20px;
+  }
+  .asking {
+    padding: 12px 20px;
+  }
+  .body {
+    padding: 16px 20px 0;
+  }
+  .actions {
+    margin-inline: -20px;
+    padding: 12px 20px;
+  }
+}

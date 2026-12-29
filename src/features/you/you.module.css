@@ -1,3 +1,7 @@
+.work {
+  margin: 1rem 0 0;
+  overflow-wrap: anywhere;
+}
 .presets {
   margin-top: 0.4rem;
 }

@@ -4,7 +4,7 @@ import { Button } from "@/components/Button";
 import { Field, FieldRow, Select, type SelectOption } from "@/components/Field";
 import { showError, showSuccess } from "@/components/messages/store";
 import { PageGrid, Panel } from "@/components/Panel";
-import { carbsPct, estimateEnergy, formatEnergy } from "@/domain/nutrition";
+import { bodyLimits, carbsPct, estimateEnergy, formatEnergy } from "@/domain/nutrition";
 import type { CalculatorInput, EmployeeProfile } from "@/domain/types";
 import styles from "./eat.module.css";
 import { saveCalculator, saveTarget } from "./service";
@@ -65,7 +65,8 @@ function Targets({ profile }: { profile: EmployeeProfile }) {
     setChoices(next);
     saveCalculator(inputFrom(typed, next));
   };
-  const numberField = (key: keyof typeof typed, label: string, min: number, max: number) => {
+  const numberField = (key: keyof typeof typed, label: string) => {
+    const [min, max] = bodyLimits[key];
     const value = Number(typed[key]);
     return (
       <Field
@@ -94,9 +95,9 @@ function Targets({ profile }: { profile: EmployeeProfile }) {
           disordered eating, talk to your GP or a dietitian instead.
         </p>
         <FieldRow>
-          {numberField("age", "Age", 18, 90)}
-          {numberField("heightCm", "Height (cm)", 130, 220)}
-          {numberField("weightKg", "Weight (kg)", 35, 250)}
+          {numberField("age", "Age")}
+          {numberField("heightCm", "Height (cm)")}
+          {numberField("weightKg", "Weight (kg)")}
           <Choice
             label="Formula"
             options={formulas}

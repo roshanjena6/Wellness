@@ -1,4 +1,4 @@
-import { Button } from "@/components/Button";
+import { FormActions } from "@/components/Dialog";
 import { Field, FieldRow, Select } from "@/components/Field";
 import layout from "@/components/layout.module.css";
 import { Switch } from "@/components/Switch";
@@ -66,9 +66,7 @@ export function PersonForm({
           ))}
         </div>
       </fieldset>
-      <Button type="submit" variant="primary">
-        {submit}
-      </Button>
+      <FormActions submit={submit} />
     </form>
   );
 }

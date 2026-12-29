@@ -1,8 +1,7 @@
-import type { Ref } from "react";
+import { Dialog, FormActions } from "@/components/Dialog";
 import { Field, FieldRow, Select, TextArea } from "@/components/Field";
 import { InfoNote } from "@/components/InfoNote";
 import { Item, ItemList } from "@/components/ItemList";
-import layout from "@/components/layout.module.css";
 import { showSuccess } from "@/components/messages/store";
 import { PageGrid, Panel } from "@/components/Panel";
 import { useEditor } from "@/components/useEditor";
@@ -11,24 +10,18 @@ import { useDataStore } from "@/data/stores/dataStore";
 import { GEAR, LEVELS } from "@/domain/content";
 import type { Exercise } from "@/domain/types";
 import styles from "./coach.module.css";
-import { chosen, EditButton, FormButtons, optionsFrom } from "./parts";
+import { chosen, EditButton, ListTop, optionsFrom } from "./parts";
 import { saveExercise } from "./service";
 
 export function ExerciseContentPage() {
   const exercises = useDataStore((state) => state.data.exercises);
   const added = exercises.filter((exercise) => !exercise.builtIn);
-  const { id, key, form, heading, edit, done } = useEditor();
+  const { id, adding, add, edit, close } = useEditor();
   const editing = added.find((item) => item.id === id) ?? null;
   return (
     <PageGrid>
       <Panel>
-        <h2 ref={heading} tabIndex={-1} className={layout.landing}>
-          {editing ? "Edit exercise" : "New exercise"} <InfoNote note="video" />
-        </h2>
-        <ExerciseForm key={key} ref={form} exercise={editing} onDone={done} />
-      </Panel>
-      <Panel>
-        <h2>Added by coaches</h2>
+        <ListTop heading="Added by coaches" add="New exercise" onAdd={add} />
         {added.length === 0 && (
           <p>None yet. The library starts with {exercises.length} built-in exercises.</p>
         )}
@@ -49,17 +42,23 @@ export function ExerciseContentPage() {
             </Item>
           ))}
         </ItemList>
+        <Dialog
+          open={adding || !!editing}
+          title={editing ? "Edit exercise" : "New exercise"}
+          note={<InfoNote note="video" />}
+          onClose={close}
+        >
+          <ExerciseForm exercise={editing} onDone={close} />
+        </Dialog>
       </Panel>
     </PageGrid>
   );
 }
 
 function ExerciseForm({
-  ref,
   exercise,
   onDone,
 }: {
-  ref: Ref<HTMLFormElement>;
   exercise: Exercise | null;
   onDone: () => void;
 }) {
@@ -80,7 +79,7 @@ function ExerciseForm({
     },
   });
   return (
-    <form {...form} ref={ref}>
+    <form {...form}>
       <div className={styles.fields}>
         <FieldRow>
           <Field label="Name" maxLength={60} autoComplete="off" defaultValue={exercise?.name} {...field("name")} />
@@ -105,7 +104,7 @@ function ExerciseForm({
           {...field("videoUrl")}
         />
       </div>
-      <FormButtons submit="Save exercise" onCancel={exercise && onDone} />
+      <FormActions submit="Save exercise" />
     </form>
   );
 }

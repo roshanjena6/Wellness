@@ -1,38 +1,48 @@
-import { useState, type Ref } from "react";
+import { useState } from "react";
+import { Dialog, FormActions } from "@/components/Dialog";
 import { Field, FieldRow, Select, TextArea } from "@/components/Field";
 import { InfoNote } from "@/components/InfoNote";
-import layout from "@/components/layout.module.css";
 import { showSuccess } from "@/components/messages/store";
-import { PageGrid, Panel } from "@/components/Panel";
+import { PageGrid } from "@/components/Panel";
 import { useEditor } from "@/components/useEditor";
 import { useForm } from "@/components/useForm";
 import { useDataStore } from "@/data/stores/dataStore";
 import { DIETARY_LABELS, ingredientsFrom } from "@/domain/content";
 import type { Recipe } from "@/domain/types";
 import styles from "./coach.module.css";
-import { ContentList, FormButtons, numberIn, optionsFrom } from "./parts";
+import { ContentList, numberIn, optionsFrom } from "./parts";
 import { saveRecipe } from "./service";
 
 const labels = [{ value: "", label: "None" }, ...optionsFrom(DIETARY_LABELS)];
 
 export function RecipeContentPage() {
   const recipes = useDataStore((state) => state.data.recipes);
-  const { id, key, form, heading, edit, done } = useEditor();
+  const { id, adding, add, edit, close } = useEditor();
   const editing = recipes.find((item) => item.id === id) ?? null;
   return (
     <PageGrid>
-      <Panel>
-        <h2 ref={heading} tabIndex={-1} className={layout.landing}>
-          {editing ? "Edit recipe" : "New recipe"} <InfoNote note="photos" />
-        </h2>
-        <RecipeForm key={key} ref={form} recipe={editing} onDone={done} />
-      </Panel>
-      <ContentList heading="All recipes" kind="recipes" items={recipes} onEdit={edit} />
+      <ContentList
+        heading="All recipes"
+        kind="recipes"
+        items={recipes}
+        add="New recipe"
+        onAdd={add}
+        onEdit={edit}
+      >
+        <Dialog
+          open={adding || !!editing}
+          title={editing ? "Edit recipe" : "New recipe"}
+          note={<InfoNote note="photos" />}
+          onClose={close}
+        >
+          <RecipeForm recipe={editing} onDone={close} />
+        </Dialog>
+      </ContentList>
     </PageGrid>
   );
 }
 
-function RecipeForm({ ref, recipe, onDone }: { ref: Ref<HTMLFormElement>; recipe: Recipe | null; onDone: () => void }) {
+function RecipeForm({ recipe, onDone }: { recipe: Recipe | null; onDone: () => void }) {
   const [photo, setPhoto] = useState<File | null>(null);
   const { form, field } = useForm({
     save: (valueOf) =>
@@ -55,7 +65,7 @@ function RecipeForm({ ref, recipe, onDone }: { ref: Ref<HTMLFormElement>; recipe
   });
   const grams = { type: "number", min: 0, step: "any" } as const;
   return (
-    <form {...form} ref={ref}>
+    <form {...form}>
       <div className={styles.fields}>
         <FieldRow>
           <Field label="Title" maxLength={80} autoComplete="off" defaultValue={recipe?.title} {...field("title")} />
@@ -89,7 +99,7 @@ function RecipeForm({ ref, recipe, onDone }: { ref: Ref<HTMLFormElement>; recipe
         <TextArea label="Method" rows={2} defaultValue={recipe?.method} {...field("method")} />
         <p className="muted">Energy is worked out from protein, carbohydrates and fat.</p>
       </div>
-      <FormButtons submit={recipe ? "Save recipe" : "Publish recipe"} onCancel={recipe && onDone} />
+      <FormActions submit={recipe ? "Save recipe" : "Publish recipe"} />
     </form>
   );
 }

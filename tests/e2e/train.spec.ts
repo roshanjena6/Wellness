@@ -70,7 +70,7 @@ test("logs for an earlier day once, and refuses the same entry again", async ({ 
   await expect(page.getByText("21 entries over 8 wellness days")).toBeVisible();
 });
 
-test("edits in place and deletes, and both survive a refresh", async ({ page }) => {
+test("edits in a dialog and deletes, and both survive a refresh", async ({ page }) => {
   await open(page, "/train/history");
   await page.getByRole("button", { name: "Edit Plank, Sun 27 Dec" }).click();
   await page.getByLabel("Minutes").fill("601");

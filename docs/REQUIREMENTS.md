@@ -112,7 +112,7 @@ Errors: "Enter sets and reps, minutes or distance" (Workout not saved); "You've 
 ### 5.3 Eat
 **Food log:**
 - **Add food:** live search, own foods first, 12 results (5 before typing). Each shows serving, energy, macros and source. Add opens servings and meal, then Log food.
-- **Day list:** arrows for today and 30 days back, total against target, change servings in place, Delete. New food goes on the day shown.
+- **Day list:** arrows for today and 30 days back, total against target, change servings in place, Delete. New food goes on the day shown. A long list scrolls inside the panel, which keeps its height.
 - **Barcode (dark):** Scan with camera (live picture with a frame, Stop camera), Scan a photo, type a number and Look up, Show a sample barcode (drawn EAN-13 for `2000000000015`).
 - **Your own food:** name, serving, protein, carbs, fat. Save opens it ready to log.
 
@@ -149,6 +149,7 @@ Errors: "Enter sets and reps, minutes or distance" (Workout not saved); "You've 
 Search, open in place (text, image, link), download when allowed. Text documents download as `.txt`. "Viewing only. Downloads are turned off." when not allowed.
 
 ### 5.7 Shift and preferences
+- **Your details** (added after the prototype): first name, last name, preferred name, gender (optional), age, height and weight, Save my details. The names change in the company directory too. The greeting uses the preferred name. Age, height and weight are the ones on Targets, and a saved target stays as it is. Work email, department and team are shown for reference. Only a company admin changes them.
 - **Your shift:** switch, preset buttons Night, Morning, Afternoon, then shift start and end, sleep from and until, My day starts at, time zone, Save my day, and a 24-hour strip.
 - **Notifications:** switches for workout reminders, challenge updates, new badges, community replies, announcements, also send by email. Security alerts always on. Quiet hours.
 - **Today page:** which optional panels show.
@@ -171,6 +172,7 @@ Departments and teams with counts. Add, Rename, Delete. Renaming updates people 
 - **KPI cards:** Activation rate, Active people a month, Workout participation, Challenge participation, each with the change.
 - **Charts:** Active people (line, with previous period), Account activation (donut), Monthly workout participation (bars), Challenge participation (line), Community and documents (two lines), Engagement by department (compare bars, latest month, says how many are hidden).
 - Smallest group shown: 5 to 25. Export report as CSV.
+- When a company has people but every department is too small, the page says the figures are hidden, why, and what to do.
 
 ### 6.4 Challenges
 Form: title, how it's ranked, what counts, start, end, days to reach (goal only), description. Publish, Edit, Hide / Publish, Delete. Shows how many joined, never who. Company admins can't choose Company averages.
@@ -198,8 +200,8 @@ Each page has a form at the top and the full list below, with Edit and Hide / Pu
 Employees see changes straight away. Hidden content disappears for new use but stays in existing plans and history.
 
 ## 8. Platform admin
-- **Overview:** KPI cards for companies, total employees, monthly active users, active rate. Charts: Monthly active users (line), Companies onboarded (bars), Total employees (area), Company growth (area), Engagement by company (compare bars).
-- **Companies:** cards with logo, name, time zone, joined month, status, Edit (name, time zone), Suspend / Reactivate. Add a company: name, time zone, main colour. Names are unique. A new company starts empty and separate.
+- **Overview:** KPI cards for companies, total employees, monthly active users, active rate. Charts: Monthly active users (line), Companies onboarded (bars), Total employees (area), Company growth (area), Engagement by company (compare bars). Every company has a row. One without figures says “no people yet” or “groups too small to show”.
+- **Companies:** cards with logo, name, how many people and how many are active, time zone, joined month, status, Edit (name, time zone), Suspend / Reactivate. Add a company: name, time zone, main colour. Names are unique. A new company starts empty and separate.
 - **People:** the same as 6.1 for the chosen company.
 - **Challenges:** the same as 6.4 for every company, with Company averages. Also **badges:** name, earned for (workout days, days in a row, food days, posts), how many; Hide / Show.
 - **Moderation:** reported posts and comments with the reason: Remove, Keep it, Remove and suspend author. List of suspended people with Lift suspension. Display names only, never employers.
@@ -207,7 +209,7 @@ Employees see changes straight away. Hidden content disappears for new use but s
 
 ## 9. Everyone
 - **Notifications:** list with unread markers, Mark all as read, Open goes to the page. The bell shows the count, or 9+.
-- **Your account:** More pages (phones), change password, email code switch, Sign out, Sign out on every device. Employees also: Export my data (JSON), Clear my data with a confirm step (clears logs, targets, plans, badges and notifications; keeps name, display name and preferences).
+- **Your account:** More pages (phones), change password, email code switch, Sign out, Sign out on every device. Appearance: Match device, Light or Dark, kept in this browser (added after the prototype). Employees also: Export my data (JSON), Clear my data with a confirm step (clears logs, targets, plans, badges and notifications; keeps name, display name and preferences).
 - **Demo inbox:** every email, newest first, with Accept invitation or Reset password, marked Used after.
 
 ## 10. Quality

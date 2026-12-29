@@ -17,6 +17,7 @@ import { formatBytes, type DataChange } from "@/domain/myData";
 import { dayIn, formatFullDay } from "@/domain/time";
 import type { EmployeeProfile, Role } from "@/domain/types";
 import { signOut, signOutEverywhere } from "../auth/service";
+import { AppearancePanel } from "../appearance/AppearancePanel";
 import { InstallCard } from "../install/InstallCard";
 import { ExportButton } from "./ExportButton";
 import { changePassword, checkImport, clearMyData, importMyData, setEmailCodes } from "./service";
@@ -32,6 +33,7 @@ export function AccountPage() {
       {phone && <MorePages role={role} />}
       <PasswordPanel />
       <SecurityPanel emailCodes={person.mfaEnabled} />
+      <AppearancePanel />
       {profile && <DataPanel key={profile.id} profile={profile} />}
       <StoragePanel canExport={!!profile} />
       <InstallCard place="account" canExport={!!profile} />

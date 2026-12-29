@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Button } from "@/components/Button";
+import { FormActions } from "@/components/Dialog";
 import { Field, FieldRow } from "@/components/Field";
 import { useForm } from "@/components/useForm";
 import type { Result } from "@/domain/result";
@@ -64,11 +64,7 @@ export function WorkoutForm<Value extends object>({
         ))}
       </FieldRow>
       <Field label="Notes" maxLength={NOTES_LIMIT} defaultValue={start.notes ?? ""} autoComplete="off" {...field("notes")} />
-      <p>
-        <Button type="submit" variant="primary">
-          {submit}
-        </Button>
-      </p>
+      <FormActions submit={submit} />
     </form>
   );
 }

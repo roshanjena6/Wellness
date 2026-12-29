@@ -1,4 +1,6 @@
-import type { AppData, Company, EmployeeProfile, Id, Person } from "./types";
+import { bodyLimits } from "./nutrition";
+import { refuse, type Result } from "./result";
+import type { AppData, CalculatorInput, Company, EmployeeProfile, Id, Person } from "./types";
 
 /** The profile this person uses in the Employee role, or null before their first time. */
 export function profileIdFor(person: Person, company: Company | null): Id | null {
@@ -9,6 +11,7 @@ export const emptyProfile = (id: Id, name: string, company: Pick<Company, "timeZ
   id,
   name,
   alias: "",
+  gender: "",
   energyUnit: "Cal",
   timeZone: company.timeZone,
   shift: { enabled: false, preset: "Night", start: "19:00", end: "07:00" },
@@ -60,8 +63,41 @@ export const changeProfile = (data: AppData, id: Id, change: (profile: EmployeeP
   return profile ? { ...data, profiles: { ...data.profiles, [id]: change(profile) } } : data;
 };
 
+/** What a person can change about themselves. The name is what the app calls them. */
+export type OwnDetails = Pick<Person, "firstName" | "lastName"> &
+  Pick<EmployeeProfile, "name" | "gender"> &
+  Pick<CalculatorInput, "age" | "heightCm" | "weightKg">;
+
+export function checkOwnDetails(details: OwnDetails): Result {
+  if (!details.firstName) return refuse("Enter your first name", undefined, "firstName");
+  if (!details.lastName) return refuse("Enter your last name", undefined, "lastName");
+  if (!details.name) return refuse("Enter the name you’d like us to use", undefined, "name");
+  const body = [
+    ["age", "Enter an age from 18 to 90"],
+    ["heightCm", "Enter a height from 130 to 220 cm"],
+    ["weightKg", "Enter a weight from 35 to 250 kg"],
+  ] as const;
+  for (const [field, message] of body) {
+    const [least, most] = bodyLimits[field];
+    if (!(details[field] >= least && details[field] <= most)) return refuse(message, undefined, field);
+  }
+  return { ok: true };
+}
+
+/** The calculator on Targets uses the same age, height and weight. A saved target stays as it is. */
+export function changeOwnDetails(data: AppData, personId: Id, profileId: Id, details: OwnDetails): AppData {
+  const { firstName, lastName, name, gender, age, heightCm, weightKg } = details;
+  const people = data.people.map((person) => (person.id === personId ? { ...person, firstName, lastName } : person));
+  return changeProfile({ ...data, people }, profileId, (profile) => ({
+    ...profile,
+    name,
+    gender,
+    calculator: { ...profile.calculator, age, heightCm, weightKg },
+  }));
+}
+
 /**
- * Clears logs, targets, plans, badges and joined challenges. Keeps the name, display name and everything
+ * Clears logs, targets, body details, plans, badges and joined challenges. Keeps the name, display name and everything
  * on Shift and preferences.
  */
 export const clearedProfile = (profile: EmployeeProfile): EmployeeProfile => ({

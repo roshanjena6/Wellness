@@ -6,9 +6,16 @@
     <meta name="description" content="Wellness that fits around your shift." />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#173F35" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0B1613" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#173F35" data-scheme="light" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0B1613" data-scheme="dark" media="(prefers-color-scheme: dark)" />
     <meta name="apple-mobile-web-app-title" content="WorkWell" />
+    <script>
+      // A chosen theme goes on before anything is drawn, so a dark page never flashes white. themeStore.ts does the rest.
+      try {
+        const { theme } = JSON.parse(localStorage.getItem("workwell:ui")) ?? {};
+        if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon-180.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

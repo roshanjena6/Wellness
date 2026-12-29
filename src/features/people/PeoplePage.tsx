@@ -1,8 +1,9 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { roleNames } from "@/app/navigation";
 import { useShell } from "@/app/shell/useShell";
 import { Avatar } from "@/components/Avatar";
 import { Button } from "@/components/Button";
+import { Dialog } from "@/components/Dialog";
 import { downloadFile } from "@/components/downloadFile";
 import { Field, FieldRow, Select } from "@/components/Field";
 import { AnimatedNumber, ProgressBar } from "@/components/Gauges";
@@ -10,8 +11,9 @@ import layout from "@/components/layout.module.css";
 import { showError, showSuccess } from "@/components/messages/store";
 import { Pager } from "@/components/Pager";
 import { PageGrid, Panel } from "@/components/Panel";
-import { OpenedRow, ScrollTable } from "@/components/ScrollTable";
+import { ScrollTable } from "@/components/ScrollTable";
 import { StatusTag } from "@/components/Tags";
+import { useEditor } from "@/components/useEditor";
 import { useDataStore } from "@/data/stores/dataStore";
 import { peopleOf } from "@/domain/groups";
 import { clampPage } from "@/domain/paging";
@@ -66,15 +68,10 @@ function Everyone({ company, people }: { company: Company; people: readonly Pers
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<Person["status"] | "">("");
   const [wantedPage, setPage] = useState(0);
-  /** A person's id, or "new" for the form that adds one. */
-  const [open, setOpen] = useState<Id | null>(null);
-  const add = useRef<HTMLButtonElement>(null);
+  const { id, adding, add, edit, close } = useEditor();
+  const editing = people.find((person) => person.id === id) ?? null;
   const found = searchPeople(people, search, status);
   const page = clampPage(wantedPage, found.length, PAGE_SIZE);
-  const goTo = (next: number) => {
-    setPage(next);
-    setOpen(null);
-  };
   return (
     <Panel>
       <div className={`${layout.between} ${styles.top}`}>
@@ -89,33 +86,11 @@ function Everyone({ company, people }: { company: Company; people: readonly Pers
           >
             Export CSV
           </Button>
-          <Button
-            ref={add}
-            variant="primary"
-            aria-expanded={open === "new"}
-            onClick={() => {
-              setOpen(open === "new" ? null : "new");
-            }}
-          >
-            {open === "new" ? "Close" : "Add a person"}
+          <Button variant="primary" aria-haspopup="dialog" onClick={add}>
+            Add a person
           </Button>
         </div>
       </div>
-      {open === "new" && (
-        <div className={layout.box}>
-          <PersonForm
-            company={company}
-            person={null}
-            submit="Send invitation"
-            save={addPerson}
-            onSaved={() => {
-              showSuccess("Invitation sent to the demo inbox");
-              setOpen(null);
-              add.current?.focus({ preventScroll: true });
-            }}
-          />
-        </div>
-      )}
       <FieldRow>
         <Field
           label="Search"
@@ -124,7 +99,7 @@ function Everyone({ company, people }: { company: Company; people: readonly Pers
           value={search}
           onChange={({ target }) => {
             setSearch(target.value);
-            goTo(0);
+            setPage(0);
           }}
         />
         <Select
@@ -133,20 +108,18 @@ function Everyone({ company, people }: { company: Company; people: readonly Pers
           options={[{ value: "", label: "Any status" }, ...statuses.map((value) => ({ value, label: value }))]}
           onChange={({ target }) => {
             setStatus(statuses.find((value) => value === target.value) ?? "");
-            goTo(0);
+            setPage(0);
           }}
         />
       </FieldRow>
       {found.length > 0 ? (
         <ScrollTable label="Everyone" headings={["Name", "Department", "Roles", "Status", null]}>
           {found.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map((person) => (
-            <PersonRows
+            <PersonRow
               key={person.id}
-              company={company}
               person={person}
-              open={open === person.id}
-              onToggle={(next) => {
-                setOpen(next ? person.id : null);
+              onEdit={() => {
+                edit(person.id);
               }}
             />
           ))}
@@ -154,105 +127,90 @@ function Everyone({ company, people }: { company: Company; people: readonly Pers
       ) : (
         <p role="status">No one matches. Change the search, or add a person.</p>
       )}
-      <Pager page={page} size={PAGE_SIZE} total={found.length} noun="people" onChange={goTo} />
+      <Pager page={page} size={PAGE_SIZE} total={found.length} noun="people" onChange={setPage} />
+      <Dialog
+        open={adding || !!editing}
+        title={editing ? `Edit ${editing.firstName} ${editing.lastName}` : "Add a person"}
+        onClose={close}
+      >
+        <PersonForm
+          company={company}
+          person={editing}
+          submit={editing ? "Save person" : "Send invitation"}
+          save={(details) => (editing ? editPerson(editing.id, details) : addPerson(details))}
+          onSaved={() => {
+            showSuccess(editing ? "Person saved" : "Invitation sent to the demo inbox");
+            close();
+          }}
+        />
+      </Dialog>
     </Panel>
   );
 }
 
-function PersonRows({
-  company,
-  person,
-  open,
-  onToggle,
-}: {
-  company: Company;
-  person: Person;
-  open: boolean;
-  onToggle: (open: boolean) => void;
-}) {
-  const toggle = useRef<HTMLButtonElement>(null);
+function PersonRow({ person, onEdit }: { person: Person; onEdit: () => void }) {
   const { id, firstName, lastName, email, department, team, roles, status } = person;
   const name = `${firstName} ${lastName}`;
   const access = status === "Deactivated" ? "Reactivate" : "Deactivate";
   return (
-    <>
-      <tr>
-        <td>
-          <div className={styles.person}>
-            <Avatar name={firstName} />
-            <div>
-              <strong>{name}</strong>
-              <br />
-              <span className="muted small">{email}</span>
-            </div>
+    <tr>
+      <td>
+        <div className={styles.person}>
+          <Avatar name={firstName} />
+          <div>
+            <strong>{name}</strong>
+            <br />
+            <span className="muted small">{email}</span>
           </div>
-        </td>
-        <td>
-          {department || "None"}
-          {team && (
-            <>
-              <br />
-              <span className="muted small">{team}</span>
-            </>
-          )}
-        </td>
-        <td>{roles.map((role) => roleNames[role]).join(", ")}</td>
-        <td>
-          <StatusTag status={status} />
-        </td>
-        <td className={styles.actions}>
-          {status === "Invited" && (
-            <Button
-              variant="text"
-              aria-label={`Resend invitation to ${name}`}
-              onClick={() => {
-                const result = resendInvitation(id);
-                if (result.ok) showSuccess("Invitation sent to the demo inbox");
-                else showError(result);
-              }}
-            >
-              Resend
-            </Button>
-          )}
-          <Button
-            ref={toggle}
-            variant="text"
-            aria-expanded={open}
-            aria-label={`${open ? "Close" : "Edit"} ${name}`}
-            onClick={() => {
-              onToggle(!open);
-            }}
-          >
-            {open ? "Close" : "Edit"}
-          </Button>
+        </div>
+      </td>
+      <td>
+        {department || "None"}
+        {team && (
+          <>
+            <br />
+            <span className="muted small">{team}</span>
+          </>
+        )}
+      </td>
+      <td>{roles.map((role) => roleNames[role]).join(", ")}</td>
+      <td>
+        <StatusTag status={status} />
+      </td>
+      <td className={styles.actions}>
+        {status === "Invited" && (
           <Button
             variant="text"
-            aria-label={`${access} ${name}`}
+            aria-label={`Resend invitation to ${name}`}
             onClick={() => {
-              const result = switchAccess(id);
-              if (result.ok) showSuccess(result.message);
+              const result = resendInvitation(id);
+              if (result.ok) showSuccess("Invitation sent to the demo inbox");
               else showError(result);
             }}
           >
-            {access}
+            Resend
           </Button>
-        </td>
-      </tr>
-      {open && (
-        <OpenedRow columns={5}>
-          <PersonForm
-            company={company}
-            person={person}
-            submit="Save person"
-            save={(details) => editPerson(id, details)}
-            onSaved={() => {
-              showSuccess("Person saved");
-              onToggle(false);
-              toggle.current?.focus({ preventScroll: true });
-            }}
-          />
-        </OpenedRow>
-      )}
-    </>
+        )}
+        <Button
+          variant="text"
+          aria-haspopup="dialog"
+          aria-label={`Edit ${name}`}
+          onClick={onEdit}
+        >
+          Edit
+        </Button>
+        <Button
+          variant="text"
+          aria-label={`${access} ${name}`}
+          onClick={() => {
+            const result = switchAccess(id);
+            if (result.ok) showSuccess(result.message);
+            else showError(result);
+          }}
+        >
+          {access}
+        </Button>
+      </td>
+    </tr>
   );
 }

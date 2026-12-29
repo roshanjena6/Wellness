@@ -60,13 +60,14 @@ describe("damaged or unknown data", () => {
 describe("migrations", () => {
   it("brings version 1 up to date and keeps the data", () => {
     const data = migrate(structuredClone(seedV1));
-    expect(data?.schemaVersion).toBe(2);
+    expect(data?.schemaVersion).toBe(3);
     expect(Object.values(data?.profiles ?? {}).map((profile) => profile.badgesInitialised)).toEqual([
       false,
       false,
       false,
       false,
     ]);
+    expect(data?.profiles["profile-a"]?.gender).toBe("");
     expect(data?.profiles["profile-a"]?.foodLog).toEqual(seedV1.profiles["profile-a"].foodLog);
   });
   it("leaves current data alone", () => {

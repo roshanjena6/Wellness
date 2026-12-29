@@ -1,7 +1,7 @@
-import type { Ref } from "react";
 import { useRef } from "react";
 import { useShell } from "@/app/shell/useShell";
 import { Button } from "@/components/Button";
+import { Dialog, FormActions } from "@/components/Dialog";
 import editorStyles from "@/components/editor.module.css";
 import { Field, FieldRow, Select, TextArea } from "@/components/Field";
 import { Item, ItemList } from "@/components/ItemList";
@@ -15,7 +15,7 @@ import { useDataStore } from "@/data/stores/dataStore";
 import { challengeStateText, joinedCount } from "@/domain/challenges";
 import { addDays, dayIn, formatFullDay } from "@/domain/time";
 import type { Challenge, WellnessDay } from "@/domain/types";
-import { BadgePanels } from "../platform/BadgePanels";
+import { BadgePanel } from "../platform/BadgePanels";
 import { deleteChallenge, saveChallenge, switchPublished } from "./adminService";
 
 const rankings = [
@@ -36,7 +36,7 @@ const chosen = <Value extends string>(options: readonly { value: Value }[], valu
 export function ChallengeAdminPage() {
   const { role, company, now, zone } = useShell();
   const data = useDataStore((state) => state.data);
-  const { id, key, form, heading, edit, done } = useEditor();
+  const { id, adding, add, edit, close } = useEditor();
   const listHeading = useRef<HTMLHeadingElement>(null);
   const scope = role === "super" ? "all" : company.id;
   const today = dayIn(now, zone);
@@ -45,16 +45,15 @@ export function ChallengeAdminPage() {
   return (
     <PageGrid>
       <Panel>
-        <h2 ref={heading} tabIndex={-1} className={layout.landing}>
-          {editing ? "Edit challenge" : "New challenge"}
-        </h2>
-        <ChallengeForm key={key} ref={form} challenge={editing} forEveryone={scope === "all"} today={today} onDone={done} />
-      </Panel>
-      <Panel>
-        <h2 ref={listHeading} tabIndex={-1} className={layout.landing}>
-          {scope === "all" ? "Platform challenges" : "Your challenges"}
-        </h2>
-        {own.length === 0 && <p>None yet. Publish one above.</p>}
+        <div className={`${layout.between} ${layout.top}`}>
+          <h2 ref={listHeading} tabIndex={-1} className={layout.landing}>
+            {scope === "all" ? "Platform challenges" : "Your challenges"}
+          </h2>
+          <Button variant="primary" aria-haspopup="dialog" onClick={add}>
+            New challenge
+          </Button>
+        </div>
+        {own.length === 0 && <p>None yet. Choose New challenge to publish one.</p>}
         <ItemList>
           {own.map((challenge) => {
             const { title, startDay, endDay, published } = challenge;
@@ -66,6 +65,7 @@ export function ChallengeAdminPage() {
                   <div className={layout.row}>
                     <Button
                       variant="text"
+                      aria-haspopup="dialog"
                       aria-label={`Edit ${title}`}
                       onClick={() => {
                         edit(challenge.id);
@@ -94,8 +94,7 @@ export function ChallengeAdminPage() {
                           return;
                         }
                         showSuccess("Challenge deleted");
-                        if (challenge.id === id) done();
-                        else listHeading.current?.focus({ preventScroll: true });
+                        listHeading.current?.focus({ preventScroll: true });
                       }}
                     >
                       Delete
@@ -115,20 +114,21 @@ export function ChallengeAdminPage() {
             );
           })}
         </ItemList>
+        <Dialog open={adding || !!editing} title={editing ? "Edit challenge" : "New challenge"} onClose={close}>
+          <ChallengeForm challenge={editing} forEveryone={scope === "all"} today={today} onDone={close} />
+        </Dialog>
       </Panel>
-      {scope === "all" && <BadgePanels />}
+      {scope === "all" && <BadgePanel />}
     </PageGrid>
   );
 }
 
 function ChallengeForm({
-  ref,
   challenge,
   forEveryone,
   today,
   onDone,
 }: {
-  ref: Ref<HTMLFormElement>;
   challenge: Challenge | null;
   forEveryone: boolean;
   today: WellnessDay;
@@ -151,7 +151,7 @@ function ChallengeForm({
     },
   });
   return (
-    <form {...form} ref={ref}>
+    <form {...form}>
       <FieldRow>
         <Field label="Title" maxLength={60} autoComplete="off" defaultValue={challenge?.title} {...field("title")} />
         <Select
@@ -177,16 +177,7 @@ function ChallengeForm({
       <div className={editorStyles.area}>
         <TextArea label="Description and rules" rows={2} defaultValue={challenge?.description} {...field("description")} />
       </div>
-      <div className={layout.row}>
-        <Button type="submit" variant="primary">
-          {challenge ? "Save challenge" : "Publish challenge"}
-        </Button>
-        {challenge && (
-          <Button variant="text" onClick={onDone}>
-            Cancel
-          </Button>
-        )}
-      </div>
+      <FormActions submit={challenge ? "Save challenge" : "Publish challenge"} />
     </form>
   );
 }

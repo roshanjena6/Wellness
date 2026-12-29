@@ -10,3 +10,4 @@ blob-report/
 *.tsbuildinfo
 .DS_Store
 Thumbs.db
+.claude

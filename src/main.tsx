@@ -6,6 +6,7 @@ import { createRoot } from "react-dom/client";
 import { App } from "./app/App";
 import { skyColours } from "./components/illustration-palette";
 import { startStores } from "./data/stores";
+import { startTheme } from "./features/appearance/themeStore";
 import { startSessionChecks } from "./features/auth/service";
 import { startInstall } from "./features/install/installStore";
 import { startUpdates } from "./features/install/updates";
@@ -15,6 +16,7 @@ document.documentElement.style.setProperty("--night-ink", skyColours.ink);
 
 const root = document.getElementById("root");
 if (!root) throw new Error("The page has no root element");
+startTheme();
 startInstall();
 await startStores();
 startSessionChecks();

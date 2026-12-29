@@ -90,6 +90,7 @@ export const isEmployeeProfile = shape<EmployeeProfile>({
   id: text,
   name: text,
   alias: text,
+  gender: oneOf("", "woman", "man", "non-binary", "another", "not-said"),
   energyUnit: oneOf("Cal", "kJ"),
   timeZone,
   shift: shape<EmployeeProfile["shift"]>({
@@ -164,7 +165,7 @@ export const isEmployeeProfile = shape<EmployeeProfile>({
 
 /** Checks every field, so nothing that passes can break a page. */
 export const isAppData = shape<AppData>({
-  schemaVersion: oneOf(2),
+  schemaVersion: oneOf(3),
   companies: list(company),
   people: list(person),
   profiles: record(isEmployeeProfile),

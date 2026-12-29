@@ -1,6 +1,7 @@
 import { useLayoutEffect, type RefObject } from "react";
 import { needsEdge, textColourOn } from "@/domain/branding";
 import type { Company } from "@/domain/types";
+import { useTheme } from "@/features/appearance/themeStore";
 
 const VARIABLES = ["--brand", "--on-brand", "--brand-edge", "--brand-2"] as const;
 
@@ -14,6 +15,7 @@ export function useBranding(
 ): void {
   const primary = company?.primaryColor;
   const highlight = company?.highlightColor;
+  const theme = useTheme();
   useLayoutEffect(() => {
     const root = element?.current ?? document.documentElement;
     const dark = window.matchMedia("(prefers-color-scheme: dark)");
@@ -37,5 +39,6 @@ export function useBranding(
     return () => {
       dark.removeEventListener("change", apply);
     };
-  }, [primary, highlight, element]);
+    // The edge depends on the surface colour, which changes with the theme.
+  }, [primary, highlight, element, theme]);
 }

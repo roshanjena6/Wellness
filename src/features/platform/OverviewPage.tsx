@@ -4,7 +4,7 @@ import { AreaChartCard, BarChartCard, CompareBarsCard, KpiCard, KpiGrid, LineCha
 import { percent } from "@/components/charts/types";
 import { PageGrid, PageRow } from "@/components/Panel";
 import { analytics } from "@/data/stores/chartDataStore";
-import type { Figures, PlatformMonth, PlatformReport } from "@/domain/analytics";
+import type { CompanyRow, Figures, PlatformMonth, PlatformReport } from "@/domain/analytics";
 import { monthLabels, monthName } from "@/domain/reportText";
 import { dayIn } from "@/domain/time";
 import { ChangeNote, ReportTop, useRange } from "../reports/parts";
@@ -14,25 +14,34 @@ const hasFigures = (report: PlatformReport) => report.months.length > 0;
 const activeRate = (month: PlatformMonth | null) =>
   month?.reportablePeople ? (month.activeUsers / month.reportablePeople) * 100 : null;
 
+/** Every company has a row. One without figures says why. */
+const labelOf = (row: CompanyRow) =>
+  row.hidden ? `${row.name} (${row.empty ? "no people yet" : "groups too small to show"})` : row.name;
+
 export function OverviewPage() {
   const { now, zone } = useShell();
   const { period, picker } = useRange();
   const ask = useCallback(() => analytics.overview(period), [period]);
-  const { state, report, retry } = useAnalytics([period, dayIn(now, zone).slice(0, 7)].join(" "), ask, hasFigures);
+  const { state, report, shown: shownPeriod, updating, retry } = useAnalytics(
+    dayIn(now, zone).slice(0, 7),
+    period,
+    ask,
+    hasFigures,
+  );
   const months = report?.months ?? [];
   const previous = report?.previous ?? null;
   const last = months.at(-1) ?? null;
   const before = previous?.at(-1) ?? null;
   const { labels, fullLabels } = monthLabels(report?.from ?? 0, months.length);
-  const shown = (report?.companies ?? []).filter((row) => !row.hidden);
-  const hidden = (report?.companies ?? []).filter((row) => row.hidden).map(({ name }) => name);
-  const share = (key: keyof Figures) => shown.map((row) => (row.people ? (row[key] / row.people) * 100 : null));
+  const companies = report?.companies ?? [];
+  const share = (key: keyof Figures) =>
+    companies.map((row) => (!row.hidden && row.people ? (row[key] / row.people) * 100 : null));
   const joined = months.reduce((sum, month) => sum + month.companiesAdded, 0);
   const card = (name: string) => ({ state, onRetry: retry, memoryKey: `overview ${name}` });
   const byMonth = { xName: "Month", labels, fullLabels };
   const kpi = (name: string) => ({ state, memoryKey: `overview kpi ${name}` });
   return (
-    <PageGrid>
+    <PageGrid aria-busy={updating}>
       <ReportTop title="Sample data." picker={picker}>
         {state === "ok" && report
           ? `${monthName(report.from, true)} to ${monthName(report.to, true)}. The current month is to date.`
@@ -51,7 +60,7 @@ export function OverviewPage() {
             title="Total employees"
             value={last?.employees ?? null}
             note={
-              <ChangeNote now={last?.employees ?? null} before={before?.employees ?? null} kind="count" period={period} />
+              <ChangeNote now={last?.employees ?? null} before={before?.employees ?? null} kind="count" period={shownPeriod} />
             }
           />
           <KpiCard
@@ -59,7 +68,7 @@ export function OverviewPage() {
             title="Monthly active users"
             value={last?.activeUsers ?? null}
             note={
-              <ChangeNote now={last?.activeUsers ?? null} before={before?.activeUsers ?? null} kind="count" period={period} />
+              <ChangeNote now={last?.activeUsers ?? null} before={before?.activeUsers ?? null} kind="count" period={shownPeriod} />
             }
           />
           <KpiCard
@@ -67,7 +76,7 @@ export function OverviewPage() {
             title="Active rate"
             value={activeRate(last)}
             unit="%"
-            note={<ChangeNote now={activeRate(last)} before={activeRate(before)} kind="rate" period={period} />}
+            note={<ChangeNote now={activeRate(last)} before={activeRate(before)} kind="rate" period={shownPeriod} />}
           />
         </KpiGrid>
       </PageRow>
@@ -78,12 +87,13 @@ export function OverviewPage() {
         title="Monthly active users"
         description="People in reportable groups who used WorkWell in the month."
         yName="People"
+        keepLegend
         series={[
           { name: "This period", colour: "chart-2", values: months.map((month) => month.activeUsers) },
           ...(previous
             ? [
                 {
-                  name: `Previous ${period} months`,
+                  name: `Previous ${shownPeriod} months`,
                   colour: "chart-muted",
                   dashed: true,
                   values: previous.map((month) => month.activeUsers),
@@ -125,10 +135,13 @@ export function OverviewPage() {
         {...card("engagement")}
         title="Engagement by company"
         description={`${state === "ok" ? (fullLabels.at(-1) ?? "") : "Latest month"}. Small groups are left out.${
-          hidden.length ? ` No activity yet at ${hidden.join(", ")}.` : ""
+          companies.some((row) => row.hidden)
+            ? " A company’s bars appear once it has a department with enough people to keep everyone’s activity private."
+            : ""
         }`}
         xName="Company"
-        labels={shown.map(({ name }) => name)}
+        labels={companies.map(labelOf)}
+        missing="No data"
         format={percent}
         max={100}
         series={[

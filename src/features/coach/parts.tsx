@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Button } from "@/components/Button";
 import { Item, ItemList } from "@/components/ItemList";
 import layout from "@/components/layout.module.css";
@@ -8,24 +9,19 @@ import { switchPublished, type ContentKind } from "./service";
 
 const names: Record<ContentKind, string> = { programs: "Program", recipes: "Recipe", mealPlans: "Meal plan" };
 
-/** Saves the form above the list. Cancel shows only while editing. */
-export const FormButtons = ({ submit, onCancel }: { submit: string; onCancel: (() => void) | null }) => (
-  <div className={layout.row}>
-    <Button type="submit" variant="primary">
-      {submit}
-    </Button>
-    {onCancel && (
-      <Button variant="text" onClick={onCancel}>
-        Cancel
-      </Button>
-    )}
-  </div>
-);
-
 export const EditButton = ({ title, onClick }: { title: string; onClick: () => void }) => (
-  <Button aria-label={`Edit ${title}`} onClick={onClick}>
+  <Button aria-haspopup="dialog" aria-label={`Edit ${title}`} onClick={onClick}>
     Edit
   </Button>
+);
+
+export const ListTop = ({ heading, add, onAdd }: { heading: string; add: string; onAdd: () => void }) => (
+  <div className={`${layout.between} ${layout.top}`}>
+    <h2>{heading}</h2>
+    <Button variant="primary" aria-haspopup="dialog" onClick={onAdd}>
+      {add}
+    </Button>
+  </div>
 );
 
 /** Everything of one kind, hidden or not. */
@@ -33,16 +29,24 @@ export const ContentList = ({
   heading,
   kind,
   items,
+  add,
+  onAdd,
   onEdit,
+  children,
 }: {
   heading: string;
   kind: ContentKind;
   items: readonly { id: Id; title: string; published: boolean }[];
+  /** The button that adds one, such as "New recipe". */
+  add: string;
+  onAdd: () => void;
   onEdit: (id: Id) => void;
+  /** The dialog. */
+  children: ReactNode;
 }) => (
   <Panel>
-    <h2>{heading}</h2>
-    {items.length === 0 && <p>None yet. Publish one above.</p>}
+    <ListTop heading={heading} add={add} onAdd={onAdd} />
+    {items.length === 0 && <p>None yet. Choose {add} to publish one.</p>}
     <ItemList>
       {items.map(({ id, title, published }) => (
         <Item
@@ -73,6 +77,7 @@ export const ContentList = ({
         </Item>
       ))}
     </ItemList>
+    {children}
   </Panel>
 );
 

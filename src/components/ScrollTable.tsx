@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import layout from "./layout.module.css";
 import { VisuallyHidden } from "./VisuallyHidden";
 import styles from "./ScrollTable.module.css";
 
@@ -30,14 +29,3 @@ export function ScrollTable({
     </div>
   );
 }
-
-/** What opens under a row of the table. */
-export const OpenedRow = ({ columns, children }: { columns: number; children: ReactNode }) => (
-  <tr>
-    <td colSpan={columns}>
-      <div className={styles.opened}>
-        <div className={layout.box}>{children}</div>
-      </div>
-    </td>
-  </tr>
-);

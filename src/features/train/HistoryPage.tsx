@@ -2,12 +2,13 @@ import { AnimatePresence, motion } from "motion/react";
 import { useRef, useState } from "react";
 import { useShell } from "@/app/shell/useShell";
 import { Button, ButtonLink } from "@/components/Button";
+import { Dialog } from "@/components/Dialog";
 import { Select } from "@/components/Field";
-import layout from "@/components/layout.module.css";
 import { showError, showSuccess } from "@/components/messages/store";
 import { durations } from "@/components/motion/presets";
 import { PageGrid, Panel } from "@/components/Panel";
 import { Pager } from "@/components/Pager";
+import { useEditor } from "@/components/useEditor";
 import { VisuallyHidden } from "@/components/VisuallyHidden";
 import { useDataStore } from "@/data/stores/dataStore";
 import { clampPage } from "@/domain/paging";
@@ -27,7 +28,7 @@ export function HistoryPage() {
   const [size, setSize] = usePreference("historyPageSize");
   const [chosen, setChosen] = useState("");
   const [wantedPage, setPage] = useState(0);
-  const [open, setOpen] = useState<Id | null>(null);
+  const { id: editingId, edit, close } = useEditor();
   const heading = useRef<HTMLHeadingElement>(null);
   if (!profile) return null;
 
@@ -54,10 +55,7 @@ export function HistoryPage() {
   const shown = log.filter((entry) => !filter || entry.exerciseId === filter);
   const page = clampPage(wantedPage, shown.length, size);
   const days = new Set(log.map((entry) => entry.wellnessDay)).size;
-  const goTo = (next: number) => {
-    setPage(next);
-    setOpen(null);
-  };
+  const editing = log.find((entry) => entry.id === editingId) ?? null;
   return (
     <PageGrid>
       <Panel>
@@ -78,7 +76,7 @@ export function HistoryPage() {
               options={[{ value: "", label: "All exercises" }, ...used]}
               onChange={({ target }) => {
                 setChosen(target.value);
-                goTo(0);
+                setPage(0);
               }}
             />
             <Select
@@ -88,7 +86,7 @@ export function HistoryPage() {
               options={pageSizes.map((value) => ({ value: String(value), label: `${value} a page` }))}
               onChange={({ target }) => {
                 setSize(pageSizes.find((value) => String(value) === target.value) ?? 10);
-                goTo(0);
+                setPage(0);
               }}
             />
           </div>
@@ -115,9 +113,8 @@ export function HistoryPage() {
                   entry={entry}
                   name={nameOf(entry.exerciseId)}
                   zone={profile.timeZone}
-                  open={open === entry.id}
-                  onToggle={(next) => {
-                    setOpen(next ? entry.id : null);
+                  onEdit={() => {
+                    edit(entry.id);
                   }}
                   onDeleted={() => heading.current?.focus({ preventScroll: true })}
                 />
@@ -125,7 +122,20 @@ export function HistoryPage() {
             </AnimatePresence>
           </tbody>
         </table>
-        <Pager page={page} size={size} total={shown.length} noun="entries" onChange={goTo} />
+        <Pager page={page} size={size} total={shown.length} noun="entries" onChange={setPage} />
+        <Dialog open={!!editing} title={`Edit ${editing ? nameOf(editing.exerciseId) : ""}`} onClose={close}>
+          {editing && (
+            <WorkoutForm
+              start={editing}
+              submit="Save changes"
+              save={(details) => editWorkout(editing.id, details)}
+              onSaved={() => {
+                showSuccess("Changes saved");
+                close();
+              }}
+            />
+          )}
+        </Dialog>
       </Panel>
     </PageGrid>
   );
@@ -141,83 +151,52 @@ function HistoryRow({
   entry,
   name,
   zone,
-  open,
-  onToggle,
+  onEdit,
   onDeleted,
 }: {
   entry: WorkoutEntry;
   name: string;
   zone: TimeZoneName;
-  open: boolean;
-  onToggle: (open: boolean) => void;
+  onEdit: () => void;
   onDeleted: () => void;
 }) {
-  const toggle = useRef<HTMLButtonElement>(null);
   const time = toLocalTime(entry.loggedAt, zone);
   const date = formatDate(time, true);
   return (
-    <>
-      <motion.tr role="row" {...rowMotion}>
-        <td role="cell">
-          <strong>{name}</strong>
-        </td>
-        <td role="cell" data-label="Result">
-          {describeWorkout(entry)}
-        </td>
-        <td role="cell" data-label="Date">
-          {date}
-          <span className="muted">, {formatMinutes(time.minuteOfDay)}</span>
-        </td>
-        <td role="cell" data-label="Notes" className={entry.notes ? styles.notes : styles.noNotes}>
-          {entry.notes || <span className="muted">None</span>}
-        </td>
-        <td role="cell" className={styles.actions}>
-          <Button
-            ref={toggle}
-            variant="text"
-            aria-expanded={open}
-            aria-label={`${open ? "Close" : "Edit"} ${name}, ${date}`}
-            onClick={() => {
-              onToggle(!open);
-            }}
-          >
-            {open ? "Close" : "Edit"}
-          </Button>
-          <Button
-            variant="text"
-            aria-label={`Delete ${name}, ${date}`}
-            onClick={() => {
-              const result = deleteWorkout(entry.id);
-              if (!result.ok) {
-                showError(result);
-                return;
-              }
-              showSuccess("Exercise deleted");
-              onDeleted();
-            }}
-          >
-            Delete
-          </Button>
-        </td>
-      </motion.tr>
-      {open && (
-        <motion.tr role="row" {...rowMotion}>
-          <td role="cell" colSpan={5}>
-            <div className={`${layout.box} ${styles.editBox}`}>
-              <WorkoutForm
-                start={entry}
-                submit="Save changes"
-                save={(details) => editWorkout(entry.id, details)}
-                onSaved={() => {
-                  showSuccess("Changes saved");
-                  onToggle(false);
-                  toggle.current?.focus({ preventScroll: true });
-                }}
-              />
-            </div>
-          </td>
-        </motion.tr>
-      )}
-    </>
+    <motion.tr role="row" {...rowMotion}>
+      <td role="cell">
+        <strong>{name}</strong>
+      </td>
+      <td role="cell" data-label="Result">
+        {describeWorkout(entry)}
+      </td>
+      <td role="cell" data-label="Date">
+        {date}
+        <span className="muted">, {formatMinutes(time.minuteOfDay)}</span>
+      </td>
+      <td role="cell" data-label="Notes" className={entry.notes ? styles.notes : styles.noNotes}>
+        {entry.notes || <span className="muted">None</span>}
+      </td>
+      <td role="cell" className={styles.actions}>
+        <Button variant="text" aria-haspopup="dialog" aria-label={`Edit ${name}, ${date}`} onClick={onEdit}>
+          Edit
+        </Button>
+        <Button
+          variant="text"
+          aria-label={`Delete ${name}, ${date}`}
+          onClick={() => {
+            const result = deleteWorkout(entry.id);
+            if (!result.ok) {
+              showError(result);
+              return;
+            }
+            showSuccess("Exercise deleted");
+            onDeleted();
+          }}
+        >
+          Delete
+        </Button>
+      </td>
+    </motion.tr>
   );
 }

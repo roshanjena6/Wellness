@@ -86,6 +86,8 @@ test("adding, editing, exporting, and the rules about your own account", async (
   await page.getByRole("switch", { name: "Company admin" }).click();
   await page.getByRole("button", { name: "Save person" }).click();
   await expect(page.getByRole("alert")).toContainText("You can’t remove your own admin role");
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.getByRole("button", { name: "Edit Jordan Pike" }).click();
   await page.getByLabel("Employee ID").fill("E-77");
   await page.getByRole("button", { name: "Save person" }).click();
@@ -146,6 +148,7 @@ test("an invitation can be resent and accepted, and the old link stops working",
 test("groups can be added, renamed and deleted, and people move with the name", async ({ page }) => {
   await admin(page);
   await open(page, "/company/groups");
+  await page.getByRole("button", { name: "Add a team" }).click();
   await page.getByRole("button", { name: "Add team" }).click();
   await expect(page.getByRole("alert")).toContainText("Enter a name");
   await page.getByLabel("New team").fill("warehouse");
@@ -154,12 +157,14 @@ test("groups can be added, renamed and deleted, and people move with the name", 
   await page.getByLabel("New team").fill("Night crew");
   await page.getByLabel("New team").press("Enter");
   await expect(page.getByText("Night crew added")).toBeVisible();
-  await expect(page.getByLabel("New team")).toHaveValue("");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Add a team" })).toBeFocused();
   await expect(page.getByRole("button", { name: "Delete Warehouse" })).toHaveCount(0);
   await page.getByRole("button", { name: "Rename Warehouse" }).click();
   await page.getByLabel("New name").fill("Depot");
   await page.getByRole("button", { name: "Save name" }).click();
   await expect(page.getByText("Renamed", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Departments" })).toBeFocused();
   await page.getByRole("button", { name: "Delete Night crew" }).click();
   await expect(page.getByText("Night crew deleted")).toBeVisible();
   await expect(page.getByText("None yet.")).toBeVisible();
@@ -202,6 +207,46 @@ test("reports hide small groups everywhere, and follow the period and minimum", 
   await expect(main(page)).toContainText("Exported a report");
 });
 
+test("a new company’s reports say why they are hidden, and appear once a group is large enough", async ({ page }) => {
+  await startSignedIn(page, "company", "rev", "new");
+  await startWith(page, (data) => {
+    const [company] = data.companies;
+    if (!company) throw new Error("No companies");
+    data.companies.push({
+      ...company,
+      id: "new",
+      name: "Acme",
+      joinedMonth: "2026-12",
+      sampleDepartments: [],
+      extraDepartments: ["Depot"],
+      teams: [],
+      sampleProfileId: null,
+    });
+    for (let index = 0; index < 6; index++)
+      data.people.push({
+        ...personIn(data, "jordan"),
+        id: `new-${index}`,
+        email: `new-${index}@acme.example`,
+        companyId: "new",
+        department: "Depot",
+        team: "",
+        addedInApp: true,
+        profileId: index ? null : "new-profile",
+      });
+    const sample = data.profiles["profile-a"];
+    if (sample) data.profiles["new-profile"] = { ...sample, id: "new-profile" };
+  });
+  await open(page, "/company/reports");
+  const why = page.getByRole("heading", { name: "Your departments are too small to report on" });
+  await expect(why).toBeVisible();
+  await expect(page.getByText("This fills in once a department has at least 10 people.").first()).toBeVisible();
+  if (process.env["SHOTS"]) await page.screenshot({ path: `${process.env["SHOTS"]}/hidden-reports.png` });
+  await page.getByLabel("Smallest group").selectOption("5 people");
+  await expect(why).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Active people", exact: true })).not.toContainText("Hidden");
+  await expect(main(page)).toContainText("Every department is large enough to show.");
+});
+
 test("reports show loading, empty and error states, and Try again works", async ({ page }) => {
   await admin(page);
   await open(page, "/company/reports");
@@ -217,7 +262,8 @@ test("reports show loading, empty and error states, and Try again works", async 
 test("a company challenge reaches its employees, and can be edited, hidden and deleted", async ({ page }) => {
   await admin(page);
   await open(page, "/company/challenges");
-  await expect(page.getByText("None yet. Publish one above.")).toBeVisible();
+  await expect(page.getByText("None yet. Choose New challenge to publish one.")).toBeVisible();
+  await page.getByRole("button", { name: "New challenge" }).click();
   await expect(page.getByLabel("How it’s ranked").getByRole("option")).toHaveText([
     "Each person",
     "Department totals",
@@ -235,7 +281,7 @@ test("a company challenge reaches its employees, and can be edited, hidden and d
   await page.getByLabel("Days to reach").fill("4");
   await page.getByRole("button", { name: "Publish challenge" }).click();
   await expect(page.getByText("Challenge published")).toBeVisible();
-  await expect(page.getByLabel("Title")).toHaveValue("");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(main(page)).toContainText("29 Dec 2026 to 25 Jan 2027. 0 accounts have joined.");
 
   await page.getByRole("button", { name: "Edit Stretch week" }).click();
@@ -256,12 +302,13 @@ test("a company challenge reaches its employees, and can be edited, hidden and d
   await page.getByRole("button", { name: "Hide Stretch month" }).click();
   await expect(main(page).getByText("Hidden", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Delete Stretch month" }).click();
-  await expect(page.getByText("None yet. Publish one above.")).toBeVisible();
+  await expect(page.getByText("None yet. Choose New challenge to publish one.")).toBeVisible();
 });
 
 test("a document with a file reaches only its department, and can be edited and removed", async ({ page }) => {
   await admin(page);
   await open(page, "/company/documents");
+  await page.getByRole("button", { name: "Add a document" }).click();
   const add = page.getByRole("button", { name: "Add document" });
   await page.getByLabel("Title").fill("Forklift notes");
   await add.click();
@@ -423,8 +470,11 @@ async function eachPage(page: Page, check: (path: string) => Promise<void>) {
     if (path === "/company/people") {
       await page.getByRole("button", { name: "Use sample data" }).click();
       await page.getByRole("button", { name: "Edit Jordan Pike" }).click();
+      await expect(page.getByRole("dialog", { name: "Edit Jordan Pike" })).toBeVisible();
     }
     if (path === "/company/groups") await page.getByRole("button", { name: "Rename Warehouse" }).click();
+    if (path === "/company/challenges") await page.getByRole("button", { name: "New challenge" }).click();
+    if (path === "/company/documents") await page.getByRole("button", { name: "Add a document" }).click();
     if (path === "/company/reports") await expect(main(page)).toContainText("Up 11 points");
     await check(path);
   }

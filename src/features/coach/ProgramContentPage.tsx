@@ -1,8 +1,7 @@
-import type { Ref } from "react";
+import { Dialog, FormActions } from "@/components/Dialog";
 import { Field, FieldRow, Select } from "@/components/Field";
-import layout from "@/components/layout.module.css";
 import { showSuccess } from "@/components/messages/store";
-import { PageGrid, Panel } from "@/components/Panel";
+import { PageGrid } from "@/components/Panel";
 import { Switch } from "@/components/Switch";
 import { useEditor } from "@/components/useEditor";
 import { useForm } from "@/components/useForm";
@@ -10,34 +9,41 @@ import { useDataStore } from "@/data/stores/dataStore";
 import { LEVELS } from "@/domain/content";
 import type { Exercise, Program } from "@/domain/types";
 import styles from "./coach.module.css";
-import { chosen, ContentList, FormButtons, numberIn, optionsFrom } from "./parts";
+import { chosen, ContentList, numberIn, optionsFrom } from "./parts";
 import { saveProgram } from "./service";
 
 export function ProgramContentPage() {
   const programs = useDataStore((state) => state.data.programs);
   const exercises = useDataStore((state) => state.data.exercises);
-  const { id, key, form, heading, edit, done } = useEditor();
+  const { id, adding, add, edit, close } = useEditor();
   const editing = programs.find((item) => item.id === id) ?? null;
   return (
     <PageGrid>
-      <Panel>
-        <h2 ref={heading} tabIndex={-1} className={layout.landing}>
-          {editing ? "Edit program" : "New program"}
-        </h2>
-        <ProgramForm key={key} ref={form} program={editing} exercises={exercises} onDone={done} />
-      </Panel>
-      <ContentList heading="All programs" kind="programs" items={programs} onEdit={edit} />
+      <ContentList
+        heading="All programs"
+        kind="programs"
+        items={programs}
+        add="New program"
+        onAdd={add}
+        onEdit={edit}
+      >
+        <Dialog
+          open={adding || !!editing}
+          title={editing ? "Edit program" : "New program"}
+          onClose={close}
+        >
+          <ProgramForm program={editing} exercises={exercises} onDone={close} />
+        </Dialog>
+      </ContentList>
     </PageGrid>
   );
 }
 
 function ProgramForm({
-  ref,
   program,
   exercises,
   onDone,
 }: {
-  ref: Ref<HTMLFormElement>;
   program: Program | null;
   exercises: readonly Exercise[];
   onDone: () => void;
@@ -58,7 +64,7 @@ function ProgramForm({
     },
   });
   return (
-    <form {...form} ref={ref}>
+    <form {...form}>
       <div className={styles.fields}>
         <FieldRow>
           <Field label="Title" maxLength={60} autoComplete="off" defaultValue={program?.title} {...field("title")} />
@@ -88,7 +94,7 @@ function ProgramForm({
           ))}
         </div>
       </fieldset>
-      <FormButtons submit={program ? "Save program" : "Publish program"} onCancel={program && onDone} />
+      <FormActions submit={program ? "Save program" : "Publish program"} />
     </form>
   );
 }

@@ -169,7 +169,8 @@ export interface PlatformMonth {
   reportablePeople: number;
   activeUsers: number;
 }
-export type CompanyRow = { id: Id; name: string; hidden: true } | ({ id: Id; name: string; hidden: false } & Figures);
+/** A hidden company says only whether it has anybody yet. */
+export type CompanyRow = { id: Id; name: string; hidden: true; empty: boolean } | ({ id: Id; name: string; hidden: false } & Figures);
 export interface PlatformReport {
   from: number;
   to: number;
@@ -209,10 +210,15 @@ export function platformReport(data: AppData, to: number, period: Period): Platf
     to,
     months: range(from, to).map(total),
     previous: from - period >= firstJoined ? range(from - period, from - 1).map(total) : null,
-    companies: all.map(({ company: { id, name }, company, shown }) =>
+    companies: all.map(({ company: { id, name }, company, departments, shown }) =>
       shown.length
         ? { id, name, hidden: false, ...addUp(shown.map((item) => departmentFigures(data, company, item, to))) }
-        : { id, name, hidden: true },
+        : {
+            id,
+            name,
+            hidden: true,
+            empty: departments.every((item) => departmentFigures(data, company, item, to).people === 0),
+          },
     ),
   };
 }

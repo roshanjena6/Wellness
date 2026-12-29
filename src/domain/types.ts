@@ -70,8 +70,10 @@ export interface EnergyTarget { calories: number; proteinPct: number; fatPct: nu
 export interface NotificationPreferences {
   workout: boolean; challenge: boolean; badge: boolean; community: boolean; news: boolean; email: boolean;
 }
+/** Empty until the person answers. */
+export type Gender = "" | "woman" | "man" | "non-binary" | "another" | "not-said";
 export interface EmployeeProfile {
-  id: Id; name: string; alias: string; energyUnit: EnergyUnit; timeZone: TimeZoneName;
+  id: Id; name: string; alias: string; gender: Gender; energyUnit: EnergyUnit; timeZone: TimeZoneName;
   shift: { enabled: boolean; preset: ShiftPreset; start: ClockTime; end: ClockTime };
   sleep: { from: ClockTime; until: ClockTime }; dayStart: ClockTime;
   foodLog: FoodEntry[]; workoutLog: WorkoutEntry[]; customFoods: Food[];
@@ -119,7 +121,7 @@ export interface Announcement { id: Id; title: string; body: string; sentAt: Iso
 export interface AuditEntry { id: Id; at: IsoInstant; companyId: Id | null; actor: string; action: string }
 
 export interface AppData {
-  schemaVersion: 2;
+  schemaVersion: 3;
   companies: Company[]; people: Person[]; profiles: Record<Id, EmployeeProfile>;
   exercises: Exercise[]; programs: Program[]; recipes: Recipe[]; mealPlans: MealPlan[];
   challenges: Challenge[]; badges: Badge[]; posts: Post[]; supportedPostIds: Record<Id, Id[]>;

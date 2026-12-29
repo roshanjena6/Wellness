@@ -61,7 +61,7 @@ Every line of `REQUIREMENTS.md`, whether it is done, and the test that proves it
 | Community: join, post, support, comment, edit, delete, 15 a page | Yes | `community.spec.ts` joining; the feed shows 15; `prototype.spec.ts` people delete only their own comments |
 | Community: report, suspension | Yes | `community.spec.ts` a report reaches moderation; `prototype.spec.ts` a comment tells the author |
 | Documents: search, open, download rules | Yes | `community.spec.ts` documents follow the access rules |
-| Shift and preferences | Yes | `community.spec.ts` shift times; quiet hours |
+| Shift and preferences | Yes | `community.spec.ts` your details; shift times; quiet hours |
 
 ## 6. Company admin
 | Requirement | Done | Proof |
@@ -97,6 +97,7 @@ Every line of `REQUIREMENTS.md`, whether it is done, and the test that proves it
 |---|---|---|
 | Notifications, count, mark as read | Yes | `accounts.spec.ts` notifications open their page |
 | Reminders and quiet hours | Yes | `prototype.spec.ts` a reminder comes before the shift; `notifications.test.ts` |
+| Your account: Match device, Light or Dark | Yes | `appearance.spec.ts` |
 | Your account: password, email code, sign out everywhere | Yes | `accounts.spec.ts` changing the password; wrong code |
 | Export and clear my data | Yes | `accounts.spec.ts` data can be exported |
 | Demo inbox | Yes | `accounts.spec.ts` an invited person |

@@ -10,7 +10,7 @@ Everything stays in this browser.
 | All app data (`AppData`) | `localStorage` | `workwell:data` |
 | Who is signed in (`SessionState`) | `localStorage` | `workwell:session` |
 | Demo clock | `localStorage` | `workwell:clock` |
-| Interface choices: menu collapsed, list or cards, page size | `localStorage` | `workwell:ui` |
+| Interface choices: menu collapsed, list or cards, page size, theme | `localStorage` | `workwell:ui` |
 | Failed sign-in counts | `localStorage` | `workwell:sign-in-attempts` |
 | Uploaded files: document files, recipe photos | IndexedDB, database `workwell`, store `files` | file id |
 
@@ -81,7 +81,7 @@ This is a front-end simulation. Say so in the info note. Do not present it as re
 
 - Refused actions show "Your account doesn't have permission to do that", title "Not allowed".
 - Nobody can give the Platform admin role in the app. Admins can't remove their own Company admin role or deactivate themselves.
-- Admins never see an employee's food, workouts, body details, targets or shifts, anywhere.
+- Admins never see an employee's food, workouts, gender, body details, targets or shifts, anywhere.
 - The Demo Reviewer has all roles and companies. In the Employee role they use the company's `sampleProfileId`. If there is none, create an empty profile called Alex.
 - Other people get an empty profile the first time they use the Employee role.
 

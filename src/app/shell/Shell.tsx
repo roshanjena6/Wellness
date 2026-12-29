@@ -53,15 +53,32 @@ export function Shell() {
   );
 }
 
-/** Scrolls up, clears errors and moves focus to the title, except on the first page. */
+/**
+ * Scrolls up, clears errors and moves focus to the title, except on the first page.
+ * The address changes a moment before the page does. Someone who has already moved on by then keeps their place.
+ */
 function usePageChange(pathname: string) {
   const previous = useRef(pathname);
+  const lastUsed = useRef<string>(undefined);
+  useEffect(() => {
+    const remember = () => {
+      lastUsed.current = window.location.pathname;
+    };
+    // Focus may already be in the right place, so a key press counts too.
+    document.addEventListener("focusin", remember);
+    document.addEventListener("keydown", remember, true);
+    return () => {
+      document.removeEventListener("focusin", remember);
+      document.removeEventListener("keydown", remember, true);
+    };
+  }, []);
   useEffect(() => {
     if (previous.current === pathname) return;
     previous.current = pathname;
     clearErrorsOnPageChange();
     window.scrollTo(0, 0);
-    document.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
+    const movedOn = lastUsed.current === window.location.pathname && document.activeElement !== document.body;
+    if (!movedOn) document.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
   }, [pathname]);
 }
 

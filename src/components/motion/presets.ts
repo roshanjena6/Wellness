@@ -9,7 +9,7 @@ export const spring = (bounce: number, visualDuration: number): Transition => ({
 export const skyEase = [0.22, 0.8, 0.2, 1] as const;
 export const countEase = [0.2, 0.8, 0.2, 1] as const;
 
-export const durations = { firstSky: 2.1, clockSky: 1.25, pageSky: 0.75, count: 0.9, exit: 0.18 } as const;
+export const durations = { firstSky: 2.1, clockSky: 1.25, pageSky: 0.75, count: 0.9, exit: 0.18, theme: 0.75 } as const;
 
 export const springs = {
   title: spring(0.12, 0.7),

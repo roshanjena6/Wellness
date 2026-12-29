@@ -1,6 +1,7 @@
-import { useRef, useState, type Ref } from "react";
+import { useRef, useState } from "react";
 import { useShell } from "@/app/shell/useShell";
 import { Button } from "@/components/Button";
+import { Dialog, FormActions } from "@/components/Dialog";
 import editorStyles from "@/components/editor.module.css";
 import { Field, FieldRow, Select, TextArea } from "@/components/Field";
 import { InfoNote } from "@/components/InfoNote";
@@ -32,7 +33,7 @@ function describe({ kind, file, audience, role, opens }: LibraryDocument): strin
 export function DocumentAdminPage() {
   const { role, company } = useShell();
   const data = useDataStore((state) => state.data);
-  const { id, key, form, heading, edit, done } = useEditor();
+  const { id, adding, add, edit, close } = useEditor();
   const listHeading = useRef<HTMLHeadingElement>(null);
   const scope = role === "super" ? "all" : company.id;
   const own = data.documents.filter((item) => item.scope === scope);
@@ -49,21 +50,14 @@ export function DocumentAdminPage() {
   return (
     <PageGrid>
       <Panel>
-        <h2 ref={heading} tabIndex={-1} className={layout.landing}>
-          {editing ? "Edit document" : "Add a document"} <InfoNote note="files" />
-        </h2>
-        <DocumentForm
-          key={key}
-          ref={form}
-          document={editing}
-          audiences={scope === "all" ? null : audiences}
-          onDone={done}
-        />
-      </Panel>
-      <Panel>
-        <h2 ref={listHeading} tabIndex={-1} className={layout.landing}>
-          {scope === "all" ? "Shared documents" : "Your documents"}
-        </h2>
+        <div className={`${layout.between} ${layout.top}`}>
+          <h2 ref={listHeading} tabIndex={-1} className={layout.landing}>
+            {scope === "all" ? "Shared documents" : "Your documents"}
+          </h2>
+          <Button variant="primary" aria-haspopup="dialog" onClick={add}>
+            Add a document
+          </Button>
+        </div>
         {own.length === 0 && <p>No documents yet.</p>}
         <ItemList>
           {own.map((document) => (
@@ -73,6 +67,7 @@ export function DocumentAdminPage() {
                 <div className={layout.row}>
                   <Button
                     variant="text"
+                    aria-haspopup="dialog"
                     aria-label={`Edit ${document.title}`}
                     onClick={() => {
                       edit(document.id);
@@ -90,8 +85,7 @@ export function DocumentAdminPage() {
                           return;
                         }
                         showSuccess("Document removed");
-                        if (document.id === id) done();
-                        else listHeading.current?.focus({ preventScroll: true });
+                        listHeading.current?.focus({ preventScroll: true });
                       });
                     }}
                   >
@@ -105,18 +99,24 @@ export function DocumentAdminPage() {
             </Item>
           ))}
         </ItemList>
+        <Dialog
+          open={adding || !!editing}
+          title={editing ? "Edit document" : "Add a document"}
+          note={<InfoNote note="files" />}
+          onClose={close}
+        >
+          <DocumentForm document={editing} audiences={scope === "all" ? null : audiences} onDone={close} />
+        </Dialog>
       </Panel>
     </PageGrid>
   );
 }
 
 function DocumentForm({
-  ref,
   document,
   audiences,
   onDone,
 }: {
-  ref: Ref<HTMLFormElement>;
   document: LibraryDocument | null;
   /** Null for documents everyone on WorkWell can see. */
   audiences: { value: string; label: string }[] | null;
@@ -141,7 +141,7 @@ function DocumentForm({
     },
   });
   return (
-    <form {...form} ref={ref}>
+    <form {...form}>
       <FieldRow>
         <Field label="Title" autoComplete="off" defaultValue={document?.title} {...field("title")} />
         <Select label="Type" options={kinds} defaultValue={document?.kind} {...field("kind")} />
@@ -174,16 +174,7 @@ function DocumentForm({
       <Switch name="allowDownload" defaultChecked={document?.allowDownload ?? true}>
         Allow downloads
       </Switch>
-      <div className={layout.row}>
-        <Button type="submit" variant="primary">
-          {document ? "Save document" : "Add document"}
-        </Button>
-        {document && (
-          <Button variant="text" onClick={onDone}>
-            Cancel
-          </Button>
-        )}
-      </div>
+      <FormActions submit={document ? "Save document" : "Add document"} />
     </form>
   );
 }

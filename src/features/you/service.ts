@@ -1,6 +1,6 @@
 import shiftPresets from "@/data/seed/shift-presets.json";
 import { updateData } from "@/data/stores/dataStore";
-import { changeProfile } from "@/domain/profiles";
+import { changeOwnDetails, changeProfile, checkOwnDetails, type OwnDetails } from "@/domain/profiles";
 import { refuse, type Result } from "@/domain/result";
 import { isClockTime } from "@/domain/time";
 import type { ClockTime, EmployeeProfile, NotificationPreferences, ShiftPreset, TimeZoneName } from "@/domain/types";
@@ -10,6 +10,20 @@ function change(apply: (profile: EmployeeProfile) => EmployeeProfile): Result {
   const own = ownProfile("changeOwnWellness");
   if (own.ok) updateData((data) => changeProfile(data, own.profileId, apply));
   return own;
+}
+
+export function saveOwnDetails(typed: OwnDetails): Result {
+  const own = ownProfile("changeOwnWellness");
+  if (!own.ok) return own;
+  const details = {
+    ...typed,
+    firstName: typed.firstName.trim(),
+    lastName: typed.lastName.trim(),
+    name: typed.name.trim(),
+  };
+  const good = checkOwnDetails(details);
+  if (good.ok) updateData((data) => changeOwnDetails(data, own.viewer.person.id, own.profileId, details));
+  return good;
 }
 
 export interface DayTimes {

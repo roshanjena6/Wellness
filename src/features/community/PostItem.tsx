@@ -2,6 +2,7 @@ import { motion } from "motion/react";
 import { useRef } from "react";
 import { Avatar } from "@/components/Avatar";
 import { Button } from "@/components/Button";
+import { Dialog, FormActions } from "@/components/Dialog";
 import { Field, TextArea } from "@/components/Field";
 import layout from "@/components/layout.module.css";
 import { clearErrors, showError, showSuccess } from "@/components/messages/store";
@@ -45,7 +46,6 @@ export function PostItem({
 }) {
   const { id, displayName, text, comments, supports, isSupported } = post;
   const commentsButton = useRef<HTMLButtonElement>(null);
-  const editButton = useRef<HTMLButtonElement>(null);
   const time = toLocalTime(post.createdAt, zone);
   const toggle = (part: Part) => () => {
     onOpen(open === part ? null : part);
@@ -60,17 +60,21 @@ export function PostItem({
         <span className="muted small">
           {formatDate(time)}, {formatMinutes(time.minuteOfDay)}
         </span>
-        {open === "edit" ? (
+        <p className={styles.words}>{text}</p>
+        <Dialog
+          open={open === "edit"}
+          title="Edit your post"
+          onClose={() => {
+            onOpen(null);
+          }}
+        >
           <EditForm
             post={post}
             onSaved={() => {
               onOpen(null);
-              editButton.current?.focus({ preventScroll: true });
             }}
           />
-        ) : (
-          <p className={styles.words}>{text}</p>
-        )}
+        </Dialog>
         <div className={layout.row}>
           <Button
             variant={isSupported ? "accent" : "default"}
@@ -92,7 +96,7 @@ export function PostItem({
           </Button>
           {post.isYours ? (
             <>
-              <Button ref={editButton} variant="text" aria-expanded={open === "edit"} onClick={toggle("edit")}>
+              <Button variant="text" aria-haspopup="dialog" onClick={toggle("edit")}>
                 Edit
               </Button>
               <Button
@@ -160,11 +164,9 @@ function EditForm({ post, onSaved }: { post: PublicPost; onSaved: () => void }) 
     },
   });
   return (
-    <form {...form} className={styles.edit}>
-      <TextArea label="Edit post" hideLabel autoFocus maxLength={500} defaultValue={post.text} {...field("text")} />
-      <Button type="submit" variant="primary">
-        Save changes
-      </Button>
+    <form {...form}>
+      <TextArea label="Edit post" hideLabel maxLength={500} defaultValue={post.text} {...field("text")} />
+      <FormActions submit="Save changes" />
     </form>
   );
 }

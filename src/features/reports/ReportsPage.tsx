@@ -1,5 +1,5 @@
 import { useShell } from "@/app/shell/useShell";
-import { Button } from "@/components/Button";
+import { Button, ButtonLink } from "@/components/Button";
 import { BarChartCard, CompareBarsCard, DonutCard, KpiCard, KpiGrid, LineChartCard } from "@/components/charts";
 import { percent, whole, type Values } from "@/components/charts/types";
 import { downloadFile } from "@/components/downloadFile";
@@ -7,6 +7,7 @@ import { Select } from "@/components/Field";
 import layout from "@/components/layout.module.css";
 import { clearErrors, showError } from "@/components/messages/store";
 import { PageGrid, PageRow, Panel } from "@/components/Panel";
+import { useDataStore } from "@/data/stores/dataStore";
 import {
   activationRate,
   activePeople,
@@ -16,6 +17,7 @@ import {
   type MonthFigures,
   type Period,
 } from "@/domain/analytics";
+import { peopleOf } from "@/domain/groups";
 import { monthLabels, monthName } from "@/domain/reportText";
 import { dayIn } from "@/domain/time";
 import type { Company } from "@/domain/types";
@@ -33,7 +35,7 @@ const valuesOf = (months: Months, pick: (month: MonthFigures) => number | null):
 export function ReportsPage() {
   const { company, now, zone } = useShell();
   const { period, picker } = useRange();
-  const { state, report, retry } = useReport(company, period, dayIn(now, zone));
+  const { state, report, shown: shownPeriod, updating, retry } = useReport(company, period, dayIn(now, zone));
   const months = report?.months ?? [];
   const previous = report?.previous ?? null;
   const last = months.at(-1) ?? null;
@@ -41,12 +43,25 @@ export function ReportsPage() {
   const shown = (report?.departments ?? []).filter((row) => !row.hidden);
   const hidden = (report?.departments.length ?? 0) - shown.length;
   const key = `report ${company.id}`;
-  const card = (name: string) => ({ state, onRetry: retry, memoryKey: `${key} ${name}` });
+  const hasPeople = useDataStore(({ data }) =>
+    peopleOf(data, company.id).some((person) => person.status !== "Deactivated"),
+  );
+  // There may be plenty of activity, so an empty report has to say that it is hidden.
+  const allHidden = state === "empty" && hidden > 0 && hasPeople;
+  const card = (name: string) => ({
+    state,
+    onRetry: retry,
+    memoryKey: `${key} ${name}`,
+    ...(allHidden && {
+      emptyTitle: "Hidden to protect privacy",
+      emptyText: `This fills in once a department has at least ${company.minGroupSize} people.`,
+    }),
+  });
   const byMonth = { xName: "Month", labels, fullLabels };
   const shares = { ...byMonth, yName: "Share of people", format: percent, max: 100, axisWidth: 48 };
   const before = (pick: (month: MonthFigures) => number | null) =>
     previous
-      ? [{ name: `Previous ${period} months`, colour: "chart-muted", dashed: true, values: valuesOf(previous, pick) } as const]
+      ? [{ name: `Previous ${shownPeriod} months`, colour: "chart-muted", dashed: true, values: valuesOf(previous, pick) } as const]
       : [];
   const kpi = (name: string, title: string, unit: string, work: (months: Months) => number | null) => {
     const value = report && work(months);
@@ -58,18 +73,19 @@ export function ReportsPage() {
         state={state}
         memoryKey={`${key} ${name}`}
         note={
-          <ChangeNote now={value} before={previous && work(previous)} kind={unit ? "rate" : "count"} period={period} />
+          <ChangeNote now={value} before={previous && work(previous)} kind={unit ? "rate" : "count"} period={shownPeriod} />
         }
       />
     );
   };
   return (
-    <PageGrid>
+    <PageGrid aria-busy={updating}>
       <ReportTop title="Sample figures plus people added here." picker={picker}>
         {state === "ok" && report
           ? `${monthName(report.from, true)} to ${monthName(report.to, true)}, in ${company.timeZone} time. The current month is to date.`
           : "Dates appear once the figures load."}
       </ReportTop>
+      {allHidden && <TooSmall minimum={company.minGroupSize} />}
       <PageRow>
         <KpiGrid>
           {kpi("activation", "Activation rate", "%", activationRate)}
@@ -79,13 +95,14 @@ export function ReportsPage() {
         </KpiGrid>
       </PageRow>
       <LineChartCard
+        emptyText="Reports appear once your people start using WorkWell."
         {...card("active people")}
         {...byMonth}
         span={7}
         title="Active people"
         description="People who used WorkWell at least once in the month."
         yName="People"
-        emptyText="Reports appear once your people start using WorkWell."
+        keepLegend
         series={[
           { name: "This period", colour: "chart-2", values: valuesOf(months, (month) => month.active) },
           ...before((month) => month.active),
@@ -119,6 +136,7 @@ export function ReportsPage() {
         span={6}
         title="Challenge participation"
         description="Share of people who joined a challenge."
+        keepLegend
         series={[
           { name: "This period", colour: "chart-1", values: valuesOf(months, (month) => share(month, "challenge")) },
           ...before((month) => share(month, "challenge")),
@@ -135,6 +153,7 @@ export function ReportsPage() {
         ]}
       />
       <CompareBarsCard
+        emptyText="Departments appear once they’re large enough to report on."
         {...card("departments")}
         title="Engagement by department"
         description={
@@ -144,7 +163,6 @@ export function ReportsPage() {
         labels={shown.map((row) => row.name)}
         format={percent}
         max={100}
-        emptyText="Departments appear once they’re large enough to report on."
         series={[
           { name: "Active", colour: "chart-1", values: shown.map((row) => share(row, "active")) },
           { name: "Did a workout", colour: "chart-2", values: shown.map((row) => share(row, "workout")) },
@@ -153,6 +171,24 @@ export function ReportsPage() {
       />
       <SmallestGroup company={company} period={period} />
     </PageGrid>
+  );
+}
+
+function TooSmall({ minimum }: { minimum: number }) {
+  const smallest = groupSizes[0];
+  return (
+    <Panel>
+      <h2>Your departments are too small to report on</h2>
+      <p>
+        Your people’s activity is being saved. Reports stay hidden until at least one department has {minimum} people, so
+        nobody’s own activity can be worked out. People without a department count as one group.
+      </p>
+      <p>
+        Add more people, or put people in the same department.
+        {minimum > smallest && ` You can also lower “Smallest group shown” at the bottom of this page to ${smallest}.`}
+      </p>
+      <ButtonLink to="/company/people">Open People</ButtonLink>
+    </Panel>
   );
 }
 

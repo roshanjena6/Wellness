@@ -52,7 +52,7 @@ describe("newCompany", () => {
       companies: 5,
       companiesAdded: 1,
     });
-    expect(after.companies.at(-1)).toEqual({ id: company.id, name: "Acme", hidden: true });
+    expect(after.companies.at(-1)).toEqual({ id: company.id, name: "Acme", hidden: true, empty: true });
     expect(departmentsOf(data, company)).toEqual([]);
     const report = engagementReport(data, company, LAST_MONTH, 6);
     expect(report.months.every((month) => month === null)).toBe(true);

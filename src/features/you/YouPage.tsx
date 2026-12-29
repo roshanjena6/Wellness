@@ -1,22 +1,25 @@
 import { useState } from "react";
 import { useShell } from "@/app/shell/useShell";
-import { Button } from "@/components/Button";
+import { Button, ButtonLink } from "@/components/Button";
 import { Field, FieldRow, Select } from "@/components/Field";
 import { InfoNote } from "@/components/InfoNote";
 import { clearErrors, showError, showSuccess } from "@/components/messages/store";
 import { PageGrid, Panel } from "@/components/Panel";
 import { Switch } from "@/components/Switch";
 import { SegmentedButtons } from "@/components/Tabs";
+import layout from "@/components/layout.module.css";
 import { useForm } from "@/components/useForm";
+import { bodyLimits } from "@/domain/nutrition";
 import type { Result } from "@/domain/result";
 import { isClockTime } from "@/domain/time";
-import type { EmployeeProfile, TimeZoneName } from "@/domain/types";
+import type { EmployeeProfile, Gender, Person, TimeZoneName } from "@/domain/types";
 import { DayStrip } from "./DayStrip";
 import {
   choosePreset,
   presetNames,
   presetTimes,
   saveDay,
+  saveOwnDetails,
   setPreference,
   setQuietHours,
   setShiftEnabled,
@@ -40,6 +43,15 @@ const widgets = [
   ["recommend", "Show program suggestions"],
 ] as const;
 
+const genders: readonly { value: Gender; label: string }[] = [
+  { value: "", label: "Not answered" },
+  { value: "woman", label: "Woman" },
+  { value: "man", label: "Man" },
+  { value: "non-binary", label: "Non-binary" },
+  { value: "another", label: "Another gender" },
+  { value: "not-said", label: "Prefer not to say" },
+];
+
 /** A switch shows its own change, so only a refusal needs a message. */
 const showRefusal = (result: Result) => {
   if (result.ok) clearErrors();
@@ -47,10 +59,11 @@ const showRefusal = (result: Result) => {
 };
 
 export function YouPage() {
-  const { profile } = useShell();
-  if (!profile) return null;
+  const { person, profile } = useShell();
+  if (!person || !profile) return null;
   return (
     <PageGrid>
+      <DetailsPanel person={person} profile={profile} />
       <ShiftPanel profile={profile} />
       <NotificationsPanel profile={profile} />
       <Panel>
@@ -68,6 +81,74 @@ export function YouPage() {
         ))}
       </Panel>
     </PageGrid>
+  );
+}
+
+function DetailsPanel({ person, profile }: { person: Person; profile: EmployeeProfile }) {
+  const { form, field } = useForm({
+    save: (valueOf) =>
+      saveOwnDetails({
+        firstName: valueOf("firstName"),
+        lastName: valueOf("lastName"),
+        name: valueOf("name"),
+        gender: genders.find(({ value }) => value === valueOf("gender"))?.value ?? "",
+        age: Number(valueOf("age")),
+        heightCm: Number(valueOf("heightCm")),
+        weightKg: Number(valueOf("weightKg")),
+      }),
+    onSaved() {
+      showSuccess("Your details are saved");
+    },
+  });
+  const numberField = (key: "age" | "heightCm" | "weightKg", label: string) => {
+    const [min, max] = bodyLimits[key];
+    return (
+      <Field
+        label={label}
+        type="number"
+        inputMode="decimal"
+        min={min}
+        max={max}
+        step="any"
+        defaultValue={profile.calculator[key]}
+        {...field(key)}
+      />
+    );
+  };
+  const work = [
+    `Work email: ${person.email}.`,
+    person.department && `Department: ${person.department}.`,
+    person.team && `Team: ${person.team}.`,
+  ].filter(Boolean);
+  return (
+    <Panel>
+      <h2>Your details</h2>
+      <p className="muted">
+        Your company can see your first and last name. Only you can see your gender, age, height and weight.
+      </p>
+      <form {...form}>
+        <FieldRow>
+          <Field label="First name" maxLength={60} autoComplete="given-name" defaultValue={person.firstName} {...field("firstName")} />
+          <Field label="Last name" maxLength={60} autoComplete="family-name" defaultValue={person.lastName} {...field("lastName")} />
+          <Field label="Preferred name" maxLength={40} autoComplete="nickname" defaultValue={profile.name} {...field("name")} />
+          <Select label="Gender" options={genders} defaultValue={profile.gender} {...field("gender")} />
+          {numberField("age", "Age")}
+          {numberField("heightCm", "Height (cm)")}
+          {numberField("weightKg", "Weight (kg)")}
+        </FieldRow>
+        <p className="muted">
+          Your greeting uses your preferred name. Targets uses your age, height and weight. A target you’ve already saved
+          stays the same until you save a new one.
+        </p>
+        <div className={layout.row}>
+          <Button type="submit" variant="primary">
+            Save my details
+          </Button>
+          <ButtonLink to="/eat/targets">Open Targets</ButtonLink>
+        </div>
+      </form>
+      <p className={`muted ${styles.work}`}>{work.join(" ")} Your company admin can change these.</p>
+    </Panel>
   );
 }
 

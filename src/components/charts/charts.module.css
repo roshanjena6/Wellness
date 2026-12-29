@@ -301,6 +301,8 @@
   letter-spacing: -0.02em;
 }
 .kpi p {
+  /* Two lines, so the cards stay the same height whatever the note says. */
+  min-height: 2.8em;
   margin: 0.7rem 0 0;
   font-size: 0.88rem;
   line-height: 1.4;

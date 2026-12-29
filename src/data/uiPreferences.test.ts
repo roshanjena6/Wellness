@@ -2,7 +2,7 @@ import { beforeEach, expect, it } from "vitest";
 import { clearAttempts, loadAttempts, saveAttempts } from "./signInAttempts";
 import { loadUiPreferences, saveUiPreferences } from "./uiPreferences";
 
-const defaults = { menuCollapsed: null, programView: "list", historyPageSize: 10 };
+const defaults = { menuCollapsed: null, programView: "list", historyPageSize: 10, theme: "device" };
 beforeEach(() => {
   localStorage.clear();
 });
@@ -11,12 +11,13 @@ it("remembers each choice without losing the others", () => {
   expect(loadUiPreferences()).toEqual(defaults);
   saveUiPreferences({ menuCollapsed: true });
   saveUiPreferences({ historyPageSize: 50 });
-  expect(loadUiPreferences()).toEqual({ ...defaults, menuCollapsed: true, historyPageSize: 50 });
+  saveUiPreferences({ theme: "dark" });
+  expect(loadUiPreferences()).toEqual({ ...defaults, menuCollapsed: true, historyPageSize: 50, theme: "dark" });
 });
 it("ignores damaged data", () => {
   localStorage.setItem("workwell:ui", "{nope");
   expect(loadUiPreferences()).toEqual(defaults);
-  localStorage.setItem("workwell:ui", JSON.stringify({ menuCollapsed: true, programView: "grid", historyPageSize: 7 }));
+  localStorage.setItem("workwell:ui", JSON.stringify({ menuCollapsed: true, programView: "grid", historyPageSize: 7, theme: "pink" }));
   expect(loadUiPreferences()).toEqual({ ...defaults, menuCollapsed: true });
 });
 

@@ -119,6 +119,27 @@ thead th {
   }
 }
 
+/*
+ * Changing the theme: the new page shows through a circle that Motion makes bigger (themeStore.ts).
+ * The browser drops the old picture when no CSS animation is running, so "hold" changes nothing and lasts longer.
+ */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: hold 2s;
+}
+::view-transition-new(root) {
+  clip-path: circle(var(--reveal-radius, 0px) at var(--reveal-x, 50%) var(--reveal-y, 50%));
+}
+@keyframes hold {
+  to {
+    visibility: visible;
+  }
+}
+
 /* Text helpers used across pages. */
 .muted {
   color: var(--color-text-muted);

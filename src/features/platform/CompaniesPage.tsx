@@ -3,21 +3,24 @@ import { useBranding } from "@/app/shell/useBranding";
 import { Button } from "@/components/Button";
 import { ColourField } from "@/components/ColourField";
 import { CompanyLogo } from "@/components/CompanyLogo";
+import { Dialog, FormActions } from "@/components/Dialog";
 import { Field, Select } from "@/components/Field";
 import controls from "@/components/Field.module.css";
 import { FormRow } from "@/components/FormRow";
 import { InfoNote } from "@/components/InfoNote";
 import layout from "@/components/layout.module.css";
 import { showError, showSuccess } from "@/components/messages/store";
-import { PageGrid, PageRow, Panel } from "@/components/Panel";
+import { PageGrid, PageRow } from "@/components/Panel";
 import { StatusTag } from "@/components/Tags";
+import { useEditor } from "@/components/useEditor";
 import { useForm } from "@/components/useForm";
 import { useDataStore } from "@/data/stores/dataStore";
 import { monthIndexOf } from "@/domain/analytics";
 import { NEW_COMPANY_COLOURS } from "@/domain/branding";
 import { TIME_ZONES } from "@/domain/companies";
+import { peopleOf } from "@/domain/groups";
 import { monthName } from "@/domain/reportText";
-import type { Company, Id, TimeZoneName } from "@/domain/types";
+import type { Company, Person, TimeZoneName } from "@/domain/types";
 import styles from "./platform.module.css";
 import { addCompany, editCompany, switchCompany } from "./service";
 
@@ -25,73 +28,80 @@ const zones = TIME_ZONES.map((value) => ({ value, label: value }));
 const zoneFrom = (value: string): TimeZoneName => TIME_ZONES.find((zone) => zone === value) ?? "Sydney";
 
 export function CompaniesPage() {
-  const companies = useDataStore((state) => state.data.companies);
-  const [open, setOpen] = useState<Id | null>(null);
+  const data = useDataStore((state) => state.data);
+  const { companies } = data;
+  const { id, adding, add, edit, close } = useEditor();
+  const editing = companies.find((company) => company.id === id) ?? null;
   return (
     <PageGrid>
+      <PageRow className={layout.between}>
+        <h2>Companies</h2>
+        <Button variant="primary" aria-haspopup="dialog" onClick={add}>
+          Add a company
+        </Button>
+      </PageRow>
       <PageRow>
         <ul className={layout.tiles} aria-label="Companies">
           {companies.map((company) => (
             <CompanyTile
               key={company.id}
               company={company}
-              open={open === company.id}
-              onToggle={(next) => {
-                setOpen(next ? company.id : null);
+              people={peopleOf(data, company.id)}
+              onEdit={() => {
+                edit(company.id);
               }}
             />
           ))}
         </ul>
       </PageRow>
-      <AddCompany />
+      <Dialog narrow open={!!editing} title={`Edit ${editing?.name ?? ""}`} onClose={close}>
+        {editing && <EditCompany company={editing} onDone={close} />}
+      </Dialog>
+      <Dialog open={adding} title="Add a company" note={<InfoNote note="tenants" />} onClose={close}>
+        <AddCompany onDone={close} />
+      </Dialog>
     </PageGrid>
   );
 }
 
 function CompanyTile({
   company,
-  open,
-  onToggle,
+  people,
+  onEdit,
 }: {
   company: Company;
-  open: boolean;
-  onToggle: (open: boolean) => void;
+  people: readonly Person[];
+  onEdit: () => void;
 }) {
   const { id, name, logo, timeZone, joinedMonth, status } = company;
   const tile = useRef<HTMLLIElement>(null);
-  const toggle = useRef<HTMLButtonElement>(null);
   useBranding(company, tile);
+  const active = people.filter((person) => person.status === "Active").length;
   const access = status === "active" ? "Suspend" : "Reactivate";
   return (
     <li ref={tile} className={layout.tile}>
       <div className={styles.logo}>
         <CompanyLogo name={name} logo={logo} />
       </div>
+      <p className={styles.people}>
+        <strong>
+          {people.length} {people.length === 1 ? "person" : "people"}
+        </strong>
+        , {active} active
+      </p>
       <p className={`muted ${styles.about}`}>
         {timeZone} time. Joined {monthName(monthIndexOf(joinedMonth), true)}.
       </p>
       <div>
         <StatusTag status={status === "active" ? "Active" : "Suspended"} />
       </div>
-      {open && (
-        <EditCompany
-          company={company}
-          onSaved={() => {
-            onToggle(false);
-            toggle.current?.focus({ preventScroll: true });
-          }}
-        />
-      )}
       <div className={`${layout.row} ${styles.actions}`}>
         <Button
-          ref={toggle}
-          aria-expanded={open}
-          aria-label={`${open ? "Close" : "Edit"} ${name}`}
-          onClick={() => {
-            onToggle(!open);
-          }}
+          aria-haspopup="dialog"
+          aria-label={`Edit ${name}`}
+          onClick={onEdit}
         >
-          {open ? "Close" : "Edit"}
+          Edit
         </Button>
         <Button
           aria-label={`${access} ${name}`}
@@ -108,62 +118,52 @@ function CompanyTile({
   );
 }
 
-function EditCompany({ company, onSaved }: { company: Company; onSaved: () => void }) {
+function EditCompany({ company, onDone }: { company: Company; onDone: () => void }) {
   const { form, field } = useForm({
     save: (valueOf) => editCompany(company.id, { name: valueOf("name"), timeZone: zoneFrom(valueOf("timeZone")) }),
     onSaved() {
       showSuccess("Company saved");
-      onSaved();
+      onDone();
     },
   });
   return (
-    <form {...form} className={`${layout.box} ${styles.edit}`}>
+    <form {...form} className={styles.edit}>
       <Field label="Name" maxLength={40} autoComplete="off" defaultValue={company.name} {...field("name")} />
       <Select label="Time zone" options={zones} defaultValue={company.timeZone} {...field("timeZone")} />
-      <Button type="submit" variant="primary">
-        Save company
-      </Button>
+      <FormActions submit="Save company" />
     </form>
   );
 }
 
-function AddCompany() {
+function AddCompany({ onDone }: { onDone: () => void }) {
   const id = useId();
   const [colour, setColour] = useState<string>(NEW_COMPANY_COLOURS.primary);
   const { form, field } = useForm({
     save: (valueOf) => addCompany({ name: valueOf("name"), timeZone: zoneFrom(valueOf("timeZone")), colour }),
-    onSaved({ name }, element) {
+    onSaved({ name }) {
       showSuccess(`${name} added`);
-      element.reset();
-      setColour(NEW_COMPANY_COLOURS.primary);
+      onDone();
     },
   });
   return (
-    <Panel>
-      <h2>
-        Add a company <InfoNote note="tenants" />
-      </h2>
-      <form {...form}>
-        <div className={styles.rows}>
-          <FormRow id={`${id}-name`} label="Name">
-            <input {...field("name")} id={`${id}-name`} className={controls.control} maxLength={40} autoComplete="off" />
-          </FormRow>
-          <FormRow id={`${id}-zone`} label="Time zone">
-            <Select {...field("timeZone")} id={`${id}-zone`} label="Time zone" hideLabel options={zones} defaultValue="Sydney" />
-          </FormRow>
-          <ColourField
-            label="Main colour"
-            name="colour"
-            description="They can change this later"
-            value={colour}
-            onChange={setColour}
-            showContrast
-          />
-        </div>
-        <Button type="submit" variant="primary" className={styles.submit ?? ""}>
-          Add company
-        </Button>
-      </form>
-    </Panel>
+    <form {...form}>
+      <div className={styles.rows}>
+        <FormRow id={`${id}-name`} label="Name">
+          <input {...field("name")} id={`${id}-name`} className={controls.control} maxLength={40} autoComplete="off" />
+        </FormRow>
+        <FormRow id={`${id}-zone`} label="Time zone">
+          <Select {...field("timeZone")} id={`${id}-zone`} label="Time zone" hideLabel options={zones} defaultValue="Sydney" />
+        </FormRow>
+        <ColourField
+          label="Main colour"
+          name="colour"
+          description="They can change this later"
+          value={colour}
+          onChange={setColour}
+          showContrast
+        />
+      </div>
+      <FormActions submit="Add company" />
+    </form>
   );
 }
