@@ -1,0 +1,1 @@
+import{r}from"./rolldown-runtime-BLXQ4ufn.js";import{H as t,U as n,V as e}from"./Panel-C774zR8u.js";import{p as i}from"./root-D2JgkXR4.js";var a=r(i(),1);function o(){!t.current&&e();let[r]=a.useState(n.current);return r}export{o as t};

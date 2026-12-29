@@ -1,1 +1,0 @@
-import{n}from"./useShell-B2wMXHdp.js";import{r,t,u as e}from"./Panel-DNU-8ge6.js";import{t as i}from"./AuditTable-1n5vAOv6.js";import{f as a}from"./root-D2JgkXR4.js";var o=a();function s(){let{company:a,zone:s}=n(),c=e(n=>n.data.audit);return o.jsx(t,{children:o.jsx(r,{children:o.jsx(i,{entries:c.filter(n=>n.companyId===a.id),companies:[a],zone:s})})})}export{s as ActivityPage};

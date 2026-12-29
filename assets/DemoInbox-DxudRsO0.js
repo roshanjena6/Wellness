@@ -1,1 +1,0 @@
-export{r as DemoInboxPage}from"./DemoInbox-BfycLBjd.js";

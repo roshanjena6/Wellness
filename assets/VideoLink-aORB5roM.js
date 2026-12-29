@@ -1,1 +1,0 @@
-import{t}from"./OutsideLink-COpKV87D.js";import{t as e}from"./VisuallyHidden-CP72MixA.js";import{f as n}from"./root-D2JgkXR4.js";var r=n(),i=({exercise:{name:n,videoUrl:i}})=>i?.startsWith(`https://`)?r.jsx(`p`,{children:r.jsxs(t,{href:i,children:[`Watch the video`,r.jsxs(e,{children:[` for `,n]})]})}):null;export{i as t};

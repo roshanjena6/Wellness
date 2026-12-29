@@ -1,0 +1,1 @@
+export{r as DemoInboxPage}from"./DemoInbox-ByZ1MTZX.js";

@@ -1,1 +1,0 @@
-import{i}from"./Panel-DNU-8ge6.js";import{$ as t,Ct as n,l,vt as e}from"./id-CDIzPTtz.js";function a(a){let{companies:o,profiles:s}=i(),c=t(),r=e(c,a,o);if(!r.ok)return r;let u=o.find(i=>i.id===c?.companyId);if(!c||!u||c.role!==`employee`)return n();let d=l(c.person,u),f=d?s[d]:void 0;return d&&f?{ok:!0,viewer:c,company:u,profileId:d,profile:f}:n()}export{a as t};

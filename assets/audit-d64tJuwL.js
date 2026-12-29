@@ -1,0 +1,1 @@
+import{t}from"./id-P5vFpykI.js";var e={employee:`Employee`,company:`Company admin`,coach:`Coach`,super:`Platform admin`},n=(n,r,{role:i,companyId:a,action:o})=>({...n,audit:[{id:t(),at:r,companyId:a,actor:e[i],action:o},...n.audit]});export{n as t};

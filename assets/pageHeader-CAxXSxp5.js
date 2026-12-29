@@ -1,0 +1,1 @@
+import{r}from"./rolldown-runtime-BLXQ4ufn.js";import{p as t}from"./root-D2JgkXR4.js";import{P as n}from"./Panel-C774zR8u.js";var e=r(t(),1),i=n(()=>({title:``,subtitle:``}));function a(r,t=``){e.useLayoutEffect(()=>{i.setState({title:r,subtitle:t}),document.title=r===`WorkWell`?r:`${r} | WorkWell`},[r,t])}export{i as n,a as t};

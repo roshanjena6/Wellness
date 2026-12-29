@@ -1,0 +1,1 @@
+import{t}from"./pageHeader-CAxXSxp5.js";import{n}from"./useShell-ewL76xQQ.js";import{t as e}from"./PeoplePage-CqtwJgXZ.js";import{f as r}from"./root-D2JgkXR4.js";var i=r();function a(){let{company:r}=n();return t(`People`,`Managing ${r.name}. Switch company at the top.`),i.jsx(e,{},r.id)}export{a as PlatformPeoplePage};
