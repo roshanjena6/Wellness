@@ -1,0 +1,10 @@
+.form {
+  display: grid;
+  gap: 0.9rem;
+}
+.form > button {
+  justify-self: start;
+}
+.body {
+  white-space: pre-wrap;
+}

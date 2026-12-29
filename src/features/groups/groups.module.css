@@ -1,0 +1,19 @@
+.add {
+  display: flex;
+  align-items: end;
+  gap: 0.6rem;
+}
+.add > :first-child {
+  flex: 0 1 340px;
+}
+.add > button {
+  flex: none;
+  white-space: nowrap;
+}
+.new {
+  margin-top: 1rem;
+}
+.box {
+  width: 100%;
+  margin: 0;
+}

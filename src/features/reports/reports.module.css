@@ -1,0 +1,46 @@
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+}
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: var(--r-md);
+  background: var(--color-surface-alt);
+  font-size: 0.94rem;
+}
+.note p {
+  max-width: none;
+  margin: 0;
+}
+.note svg {
+  flex: none;
+  margin-top: 1px;
+}
+.up {
+  color: var(--color-success-text);
+}
+.down {
+  color: var(--color-warning-text);
+}
+.heading {
+  flex-wrap: wrap;
+}
+.smallest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.4rem;
+  margin-top: 0.6rem;
+}
+.smallest > :first-child {
+  width: 190px;
+}
+.smallest > p {
+  flex: 1 1 300px;
+}

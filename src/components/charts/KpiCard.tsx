@@ -23,7 +23,7 @@ export function KpiCard({
 }) {
   return (
     <div className={styles.kpi}>
-      <h3>{title}</h3>
+      <h2>{title}</h2>
       {state === "loading" ? (
         <p className="muted" role="status">
           Loading

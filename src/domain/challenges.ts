@@ -78,6 +78,9 @@ const joinersOf = (data: AppData, challenge: Challenge): Joiner[] =>
     return owner && (!owner.person || owner.person.status === "Active") ? [{ profileId, profile, ...owner }] : [];
   });
 
+/** How many joined. Admins see the number and never who. */
+export const joinedCount = (data: AppData, challenge: Challenge): number => joinersOf(data, challenge).length;
+
 /** Never holds a profile id, employer or real name: only what the leaderboard shows. */
 export function rankingFor(
   data: AppData,

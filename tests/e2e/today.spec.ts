@@ -1,16 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { open, personIn, startSignedIn, startWith, title } from "./helpers";
+import { chartData, open, personIn, startSignedIn, startWith, title } from "./helpers";
 
 const panel = (page: Page, name: string) => page.locator("section").filter({ has: page.getByRole("heading", { name, exact: true }) });
 const chart = (page: Page, name: string) => page.getByRole("group", { name: new RegExp(`^${name}`) });
-const chartData = async (page: Page, choice: RegExp) => {
-  const demo = page.getByRole("button", { name: "Demo controls" });
-  if ((await demo.getAttribute("aria-expanded")) === "false") await demo.click();
-  await page.getByRole("button", { name: /^Chart data/ }).click();
-  await page.getByRole("option", { name: choice }).click();
-  await page.keyboard.press("Escape");
-};
 const moveClock = async (page: Page, times: number) => {
   for (let index = 0; index < times; index++) await page.getByRole("button", { name: "+6 hours" }).click();
 };

@@ -1,0 +1,12 @@
+{
+  "wide": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"420\" height=\"90\" viewBox=\"0 0 420 90\"><path d=\"M8 78L42 12l34 66zM42 78l22-40 22 40z\" fill=\"#2C7965\"/><text x=\"104\" y=\"62\" font-family=\"Arial\" font-size=\"46\" font-weight=\"700\" fill=\"#173F35\">Sample Co</text></svg>",
+    "width": 420,
+    "height": 90
+  },
+  "tall": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"150\" viewBox=\"0 0 80 150\"><path d=\"M40 6l32 60H8zM40 50l32 60H8z\" fill=\"#2C7965\"/><path d=\"M34 110h12v34H34z\" fill=\"#173F35\"/></svg>",
+    "width": 80,
+    "height": 150
+  }
+}

@@ -32,6 +32,9 @@ export const textColourOn = (hex: string): string =>
 export const needsEdge = (hex: string, surface: string): boolean =>
   contrastRatio(hex, normaliseHex(surface) ?? WHITE) < 3;
 
+/** Said when saving. While typing, the field says so itself. */
+export const NOT_A_COLOUR = "Enter a valid HEX colour, such as #2C7965";
+
 export function contrastHint(hex: string): string {
   const text = textColourOn(hex);
   return `${text === WHITE ? "White" : "Black"} text on this colour has ${contrastRatio(hex, text).toFixed(1)}:1 contrast`;

@@ -54,3 +54,12 @@ export const changeRole = (page: Page, role: Role) =>
     const saved = JSON.parse(localStorage.getItem("workwell:session") ?? "{}") as object;
     localStorage.setItem("workwell:session", JSON.stringify({ ...saved, role: next }));
   }, role);
+
+/** The demo control for how charts load. */
+export const chartData = async (page: Page, choice: RegExp) => {
+  const demo = page.getByRole("button", { name: "Demo controls" });
+  if ((await demo.getAttribute("aria-expanded")) === "false") await demo.click();
+  await page.getByRole("button", { name: /^Chart data/ }).click();
+  await page.getByRole("option", { name: choice }).click();
+  await page.keyboard.press("Escape");
+};

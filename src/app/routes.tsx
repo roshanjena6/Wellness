@@ -21,10 +21,11 @@ const withBoundary = (route: RouteObject): RouteObject => ({ ...route, ErrorBoun
 const placeholder = (page: PageInfo): RouteObject =>
   withBoundary({ path: page.path, element: <PlaceholderPage key={page.path} page={page} /> });
 
-/** Sets the title, and starts afresh when the profile changes: no open rows, searches or page numbers carry over. */
+/** Sets the title, and starts afresh when the profile or company changes: no open rows, searches or page numbers carry over. */
 function BuiltTab({ title, subtitle, Page }: { title: string; subtitle: string; Page: ComponentType }) {
   usePageHeader(title, subtitle);
-  return <Page key={useShell().profile?.id} />;
+  const { company, profile } = useShell();
+  return <Page key={profile?.id ?? company.id} />;
 }
 /** Each page's code loads when it is first opened. */
 type LoadPage = () => Promise<ComponentType>;
@@ -61,6 +62,13 @@ function tabRoute({ title }: PageInfo, tab: TabInfo): RouteObject {
 const builtPages: Readonly<Record<string, LoadPage>> = {
   "/challenges": async () => (await import("@/features/challenges/ChallengesPage")).ChallengesPage,
   "/you": async () => (await import("@/features/you/YouPage")).YouPage,
+  "/company/people": async () => (await import("@/features/people/PeoplePage")).PeoplePage,
+  "/company/groups": async () => (await import("@/features/groups/GroupsPage")).GroupsPage,
+  "/company/reports": async () => (await import("@/features/reports/ReportsPage")).ReportsPage,
+  "/company/challenges": async () => (await import("@/features/challenges/ChallengeAdminPage")).ChallengeAdminPage,
+  "/company/documents": async () => (await import("@/features/documents/DocumentAdminPage")).DocumentAdminPage,
+  "/company/branding": async () => (await import("@/features/branding/BrandingPage")).BrandingPage,
+  "/company/activity": async () => (await import("@/features/activity/ActivityPage")).ActivityPage,
   "/platform/moderation": async () => (await import("@/features/community/ModerationPage")).ModerationPage,
 };
 /** These write their own title or subtitle, from the person or company. */
@@ -68,6 +76,8 @@ const ownTitlePages: Readonly<Record<string, LoadPage>> = {
   "/today": async () => (await import("@/features/today/TodayPage")).TodayPage,
   "/community": async () => (await import("@/features/community/CommunityPage")).CommunityPage,
   "/documents": async () => (await import("@/features/documents/DocumentsPage")).DocumentsPage,
+  "/company/announcements": async () =>
+    (await import("@/features/announcements/AnnouncementsPage")).AnnouncementsPage,
 };
 
 function roleRoute(info: PageInfo): RouteObject[] {

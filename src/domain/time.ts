@@ -95,6 +95,12 @@ export function nextTimeAt(clock: ClockTime, now: IsoInstant, zone: TimeZoneName
   return toInstant(today > local.epoch ? today : today + DAY, zone);
 }
 
+/** The calendar date in a zone. */
+export const dayIn = (now: IsoInstant, zone: TimeZoneName): WellnessDay =>
+  new Date(toLocalTime(now, zone).epoch).toISOString().slice(0, 10);
+export const isDay = (value: string): value is WellnessDay =>
+  /^\d{4}-\d\d-\d\d$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`));
+
 const dayNumber = (day: WellnessDay): number => Date.parse(`${day}T00:00:00Z`) / DAY;
 
 export const addDays = (day: WellnessDay, days: number): WellnessDay =>
@@ -106,6 +112,9 @@ export const daysBetween = (from: WellnessDay, to: WellnessDay): number => dayNu
 /** "Thu 31 Dec", or "Thursday 31 Dec" when not short. */
 export const formatDay = (day: WellnessDay, short = true): string =>
   formatDate({ epoch: dayNumber(day) * DAY, minuteOfDay: 0 }, short);
+
+/** "31 Dec 2026" */
+export const formatFullDay = (day: WellnessDay): string => `${formatShortDay(day)} ${day.slice(0, 4)}`;
 
 /** "31 Dec" */
 export const formatShortDay = (day: WellnessDay): string => formatDay(day).replace(/^\w+ /, "");

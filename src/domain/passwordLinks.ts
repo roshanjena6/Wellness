@@ -1,12 +1,8 @@
 import { findByEmail } from "./accounts";
 import { notifyAccount, sendEmail } from "./notifications";
+import { changePerson } from "./people";
 import { ensureProfile } from "./profiles";
 import type { AppData, DemoEmail, Id, IsoInstant, Person } from "./types";
-
-const changePerson = (data: AppData, id: Id, change: Partial<Person>): AppData => ({
-  ...data,
-  people: data.people.map((person) => (person.id === id ? { ...person, ...change } : person)),
-});
 
 /** Sends nothing when the email has no account, or a deactivated one. The answer on screen is always the same. */
 export function sendResetLink(data: AppData, now: IsoInstant, email: string): AppData {

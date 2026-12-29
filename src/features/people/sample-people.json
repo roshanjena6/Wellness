@@ -1,0 +1,3 @@
+{
+  "csv": "first_name,last_name,email,department\nMei,Tran,mei.tran@company.example,Warehouse\nDan,Kelly,dan.kelly@company,Warehouse\nPriya,Shah,priya.shah@company.example,Maintenance\nMei,Tran,MEI.TRAN@company.example,Warehouse\n,Brown,sam.brown@company.example,Linehaul\nTomas,\"Silva, Jr\",tomas.silva@company.example,Linehaul"
+}

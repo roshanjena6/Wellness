@@ -1,0 +1,11 @@
+/* Shared by the pages with one form and a list below it. */
+.area {
+  margin: 0.7rem 0 1rem;
+}
+.title.title strong,
+.title.title span {
+  display: inline-block;
+}
+.title.title strong {
+  margin-right: 0.4rem;
+}

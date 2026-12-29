@@ -1,0 +1,41 @@
+.directory.directory {
+  display: flex;
+  flex-direction: column;
+}
+.total {
+  margin-top: 1rem;
+}
+.counts {
+  margin-top: auto;
+  padding-top: 1.2rem;
+}
+.counts > p:not(:first-child) {
+  margin-top: 1rem;
+}
+.csv > div {
+  margin-top: 1rem;
+}
+.csv > :last-child {
+  margin-top: 1.3rem;
+}
+.top {
+  flex-wrap: wrap;
+}
+.roles {
+  gap: 0 1.6rem;
+}
+.person {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.actions.actions {
+  text-align: right;
+  white-space: nowrap;
+}
+.problem {
+  color: var(--color-error-text);
+}
+.ready {
+  color: var(--color-success-text);
+}

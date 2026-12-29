@@ -1,0 +1,20 @@
+/* A row that opens stays as wide as what can be seen, so a form in it never has to be scrolled. */
+.scroll {
+  /* Holds the hidden heading, which would widen the page otherwise. */
+  position: relative;
+  container-type: inline-size;
+  overflow-x: auto;
+}
+.opened {
+  position: sticky;
+  left: 0;
+  width: 100cqi;
+  text-align: left;
+  white-space: normal;
+}
+.scroll td:has(> .opened) {
+  padding-right: 0;
+}
+.opened > div {
+  margin-top: 0;
+}
