@@ -1,0 +1,23 @@
+{
+ "Night": {
+  "start": "19:00",
+  "end": "07:00",
+  "sleepFrom": "08:30",
+  "sleepUntil": "15:00",
+  "dayStart": "15:00"
+ },
+ "Morning": {
+  "start": "06:00",
+  "end": "14:00",
+  "sleepFrom": "21:00",
+  "sleepUntil": "05:00",
+  "dayStart": "04:00"
+ },
+ "Afternoon": {
+  "start": "14:00",
+  "end": "22:30",
+  "sleepFrom": "00:30",
+  "sleepUntil": "08:30",
+  "dayStart": "08:00"
+ }
+}

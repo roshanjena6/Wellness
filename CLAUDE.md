@@ -1,0 +1,61 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+# WorkWell (React)
+
+Mobile-first wellness web app for Australian shift workers. This project rebuilds an approved HTML prototype in React.
+Everything runs and saves in the browser. There is no server, database or API yet.
+
+## Status
+Nothing is built yet: the repo holds only `docs/` and `reference/`. The folders and commands below are the target, created in Phase 1. Work follows the phases in `docs/BUILD-PROMPTS.md`, one at a time. Update this section as phases finish.
+
+## Read before coding
+- `docs/REQUIREMENTS.md`: every screen, rule, message and acceptance check
+- `docs/DESIGN-AND-MOTION.md`: tokens, layout, components, animation values
+- `docs/DATA-AND-RULES.md`: storage, business rules, formulas
+- `reference/types.ts`: the data model
+- `reference/prototype.html`: the working prototype. If a document and the prototype disagree about look or behaviour, follow the prototype and tell me.
+- `reference/screens/`: a picture of every screen (desktop light, phone dark)
+- `reference/source/`: the prototype's readable code. Use it to check behaviour. Do not paste it in: it builds HTML strings.
+
+## Reading the prototype source
+- Files 1 to 6 share one global scope and load in order. Later files extend or replace earlier code (`Object.assign(P, …)`, `Object.assign(A, …)`, `A.go`), so search all six and trust the last definition.
+- `S` saved state, `U` interface state, `P` page renderers, `A` actions, `ACL` role needed per action, `E()` current employee, `C()` current company, `NOW()` local time.
+- Times: the prototype stores Brisbane wall-clock time as if it were UTC (`T0` is 01:20). The app stores real UTC (`2026-12-28T15:20:00Z`). Never copy its time arithmetic.
+- Names and shapes differ from `reference/types.ts` (for example `S.challs`, `S.emp`). Follow `types.ts` and `reference/data/seed-data.json`.
+- Do not port `sync`, `push` or `parts` in file 5. They share data between devices through the prototype's host, which breaks rule 3. For the same reason, skip the shared-data checks in `reference/prototype-tests.py`.
+- `reference/prototype-tests.py` is a list of behaviours to rebuild, not a runnable suite: its paths point to another machine.
+
+## Stack
+React, TypeScript (strict), Vite, React Router, Motion (`motion/react`, the current name of Framer Motion), Zustand, Recharts, `@zxing/library`, `idb`, Vitest, Testing Library, Playwright. Font: `@fontsource-variable/mona-sans`.
+No Tailwind, no UI component library, no CSS-in-JS. Styles are CSS Modules that use the tokens.
+
+## Rules
+1. Match the prototype's design. Do not redesign, restyle or add sections.
+2. Colours come only from `src/styles/tokens.css`. No hex codes in components. The sky palette is the one exception, in its own file.
+3. No network calls. The only outside requests allowed are links a person clicks.
+4. Components never touch `localStorage` or IndexedDB. They go through hooks, then services, then `src/data/repository.ts`.
+5. Every action checks permission in the service layer, not only in the interface.
+6. Business rules are pure functions in `src/domain`, each with unit tests.
+7. All animation uses Motion and respects reduced motion.
+8. A feature is done only when its logic, saving, validation, permission check, loading, empty and error states, phone layout and tests all work. Never leave a button that does nothing.
+9. No `any`, no `dangerouslySetInnerHTML`, no `alert`, `confirm` or `prompt`.
+10. Interface text: plain, sentence case, Australian spelling, curly quotes. Use the wording in the documents.
+
+## Folders
+```
+src/app/         routes, providers, shell, guards
+src/components/  shared UI: Button, Field, Select, Dropdown, Panel, Toaster, Pager, InfoNote, charts/, motion/, sky/
+src/features/    auth, today, train, eat, challenges, community, documents, people, groups, reports, branding, coach, platform, notifications, account, demo
+src/domain/      types and pure rules
+src/data/        repository, local storage, file storage, seed, analytics adapter
+src/styles/      tokens.css, base.css
+tests/e2e/       Playwright
+```
+
+## Commands
+`npm run dev`, `npm run typecheck`, `npm run lint`, `npm run test`, `npm run test:e2e`, `npm run build`
+One unit test: `npm run test -- src/domain/<file>.test.ts -t "<name>"`
+One end-to-end test: `npm run test:e2e -- tests/e2e/<file>.spec.ts -g "<name>"`
+Run typecheck, lint and tests before saying a phase is finished, and report the real results.

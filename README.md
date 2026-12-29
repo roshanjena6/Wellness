@@ -28,4 +28,3 @@ You need Node.js 22 or newer. Open `reference/prototype.html` in a browser to se
 Demo password: `Shift2026!`
 
 Browser-only sign-in is for demonstration. Do not enter real passwords or employee health details until there is a secure server.
-# Wellness

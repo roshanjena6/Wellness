@@ -1,0 +1,106 @@
+/* ===== WorkWell design tokens: the only place colours are defined ===== */
+:root {
+  --color-primary: #173f35;
+  --color-secondary: #2c7965;
+  --color-accent: #c4dd8b;
+  --color-bg: #f5f7f3;
+  --color-surface: #ffffff;
+  --color-text: #26352f;
+  --color-success: #21845b;
+  --color-warning: #d69a31;
+  --color-error: #c64d4d;
+  /* derived for contrast */
+  --color-text-muted: #56675f;
+  --color-surface-alt: #eef2ea;
+  --color-track: #e1e8de;
+  --color-border: #d9e1d6;
+  --color-border-strong: #788a80;
+  --color-panel: var(--color-primary);
+  --color-on-panel: #ffffff;
+  --color-on-panel-muted: #c9dad1;
+  --color-on-accent: #173f35;
+  --color-error-solid: #b93f3f;
+  --color-success-text: #1b7350;
+  --color-warning-text: #85590f;
+  --color-error-text: #b23f3f;
+  --color-success-bg: #e3f1ea;
+  --color-warning-bg: #faf0dc;
+  --color-error-bg: #fae9e9;
+  --color-focus: #2c7965;
+  --color-tape: #f5f7f3;
+  --color-sleep: #a9c0b4;
+  --color-on-sleep: #173f35;
+  --color-overlay: rgba(10, 30, 25, 0.8);
+  --shadow-pop: 0 18px 44px rgba(16, 44, 37, 0.2);
+  --chart-1: #173f35;
+  --chart-2: #2c7965;
+  --chart-3: #c4dd8b;
+  --chart-muted: #8da398;
+  --chart-edge: #6e8a3a;
+  /* tenant branding, set at runtime from the company record */
+  --brand: #173f35;
+  --on-brand: #ffffff;
+  --brand-edge: transparent;
+  --brand-2: #c4dd8b;
+  --r-lg: 22px;
+  --r-md: 14px;
+  --r-sm: 10px;
+  --h-control: 46px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-bg: #0b1613;
+    --color-surface: #13231e;
+    --color-text: #e9f1eb;
+    --color-text-muted: #a9bcb2;
+    --color-surface-alt: #1a2e27;
+    --color-track: #2a4239;
+    --color-border: #263c34;
+    --color-border-strong: #7e9489;
+    --color-panel: #1b473c;
+    --color-success-text: #7ad3a9;
+    --color-warning-text: #ebbe6c;
+    --color-error-text: #f3a5a5;
+    --color-success-bg: #17382c;
+    --color-warning-bg: #3a2f17;
+    --color-error-bg: #3f2222;
+    --color-focus: #c4dd8b;
+    --color-sleep: #4b6a5d;
+    --color-on-sleep: #ffffff;
+    --shadow-pop: 0 18px 44px rgba(0, 0, 0, 0.5);
+    --chart-1: #c4dd8b;
+    --chart-2: #58b196;
+    --chart-3: #e9f1dd;
+    --chart-muted: #7e9489;
+    --chart-edge: #e9f1dd;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --color-bg: #0b1613;
+  --color-surface: #13231e;
+  --color-text: #e9f1eb;
+  --color-text-muted: #a9bcb2;
+  --color-surface-alt: #1a2e27;
+  --color-track: #2a4239;
+  --color-border: #263c34;
+  --color-border-strong: #7e9489;
+  --color-panel: #1b473c;
+  --color-success-text: #7ad3a9;
+  --color-warning-text: #ebbe6c;
+  --color-error-text: #f3a5a5;
+  --color-success-bg: #17382c;
+  --color-warning-bg: #3a2f17;
+  --color-error-bg: #3f2222;
+  --color-focus: #c4dd8b;
+  --color-sleep: #4b6a5d;
+  --color-on-sleep: #ffffff;
+  --shadow-pop: 0 18px 44px rgba(0, 0, 0, 0.5);
+  --chart-1: #c4dd8b;
+  --chart-2: #58b196;
+  --chart-3: #e9f1dd;
+  --chart-muted: #7e9489;
+  --chart-edge: #e9f1dd;
+  color-scheme: dark;
+}
