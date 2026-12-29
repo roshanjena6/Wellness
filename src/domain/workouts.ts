@@ -1,6 +1,6 @@
 import { refuse, type Result } from "./result";
-import { daysBetween } from "./time";
-import type { WellnessDay, WorkoutEntry } from "./types";
+import { addDays, daysBetween } from "./time";
+import type { Id, WellnessDay, WorkoutEntry } from "./types";
 
 export type WorkoutNumbers = Pick<WorkoutEntry, "sets" | "reps" | "weightKg" | "minutes" | "distanceKm">;
 const TITLE = "Workout not saved";
@@ -56,3 +56,29 @@ export const sessionsInLastWeek = (log: readonly WorkoutEntry[], today: Wellness
         return ago >= 0 && ago < 7;
       }),
   ).size;
+
+export const NOTES_LIMIT = 140;
+/** How many earlier wellness days a workout can be logged for. */
+export const EARLIER_DAYS = 13;
+
+const none: WorkoutNumbers = { sets: 0, reps: 0, weightKg: 0, minutes: 0, distanceKm: 0 };
+const startingMinutes: Readonly<Record<string, number>> = { walk: 20, plank: 3, hip: 3, cat: 3 };
+
+/** What the form starts with: minutes for a walk, plank or stretch, and 3 sets of 10 for the rest. */
+export function startingNumbers(exerciseId: Id): WorkoutNumbers {
+  const minutes = startingMinutes[exerciseId];
+  return minutes ? { ...none, minutes } : { ...none, sets: 3, reps: 10 };
+}
+
+/** The last seven wellness days, oldest first, and whether each has a workout. */
+export function lastWeek(log: readonly WorkoutEntry[], today: WellnessDay): { day: WellnessDay; done: boolean }[] {
+  const logged = new Set(log.map((entry) => entry.wellnessDay));
+  return [6, 5, 4, 3, 2, 1, 0].map((ago) => {
+    const day = addDays(today, -ago);
+    return { day, done: logged.has(day) };
+  });
+}
+
+/** Entries logged at the same moment keep their order. */
+export const newestFirst = (log: readonly WorkoutEntry[]): WorkoutEntry[] =>
+  [...log].sort((a, b) => Date.parse(b.loggedAt) - Date.parse(a.loggedAt));

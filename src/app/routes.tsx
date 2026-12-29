@@ -1,8 +1,8 @@
+import type { ComponentType } from "react";
 import { Navigate, useLocation, type RouteObject } from "react-router";
 import type { Role } from "@/domain/types";
 import { NotFoundPage } from "@/features/placeholder/NotFoundPage";
 import { PlaceholderPage } from "@/features/placeholder/PlaceholderPage";
-import { TabbedPlaceholder } from "@/features/placeholder/TabbedPlaceholder";
 import { TodayPlaceholder } from "@/features/placeholder/TodayPlaceholder";
 import { AccountPage } from "@/features/account/AccountPage";
 import { ForgotPasswordPage } from "@/features/auth/ForgotPasswordPage";
@@ -12,11 +12,18 @@ import { VerifyPage } from "@/features/auth/VerifyPage";
 import { DemoInboxPage } from "@/features/demo/DemoInbox";
 import { WhatsRealPage } from "@/features/demo/WhatsRealPage";
 import { NotificationsPage } from "@/features/notifications/NotificationsPage";
+import { ExercisesPage } from "@/features/train/ExercisesPage";
+import { HistoryPage } from "@/features/train/HistoryPage";
+import { MyProgramPage } from "@/features/train/MyProgramPage";
+import { ProgramsPage } from "@/features/train/ProgramsPage";
 import { showDemo } from "./config";
 import { HomeRedirect, RoleGuard, SignedInOnly, SignedOutOnly } from "./guards";
-import { rolePages, tabs, type PageInfo } from "./navigation";
+import { rolePages, tabs, type PageInfo, type TabInfo } from "./navigation";
 import { PageError } from "./PageError";
+import { usePageHeader } from "./shell/pageHeader";
 import { Shell } from "./shell/Shell";
+import { useShell } from "./shell/useShell";
+import { TabbedPages } from "./TabbedPages";
 
 // An error on one page must not take the shell down. The key clears it when the address changes.
 function PageErrorBoundary() {
@@ -26,6 +33,28 @@ const withBoundary = (route: RouteObject): RouteObject => ({ ...route, ErrorBoun
 const placeholder = (page: PageInfo): RouteObject =>
   withBoundary({ path: page.path, element: <PlaceholderPage key={page.path} page={page} /> });
 
+/** Sets the title, and starts afresh when the profile changes: no open rows, searches or page numbers carry over. */
+function BuiltTab({ title, subtitle, Page }: { title: string; subtitle: string; Page: ComponentType }) {
+  usePageHeader(title, subtitle);
+  return <Page key={useShell().profile?.id} />;
+}
+/** Tabs that are built. The others show a placeholder. */
+const builtTabs: Readonly<Record<string, ComponentType>> = {
+  "/train/program": MyProgramPage,
+  "/train/programs": ProgramsPage,
+  "/train/exercises": ExercisesPage,
+  "/train/history": HistoryPage,
+};
+function tabRoute(page: PageInfo, tab: TabInfo): RouteObject {
+  const Page = builtTabs[tab.path];
+  const element = Page ? (
+    <BuiltTab key={tab.path} title={page.title} subtitle={tab.subtitle} Page={Page} />
+  ) : (
+    <PlaceholderPage key={tab.path} page={{ ...page, ...tab }} />
+  );
+  return withBoundary({ path: tab.path, element });
+}
+
 function roleRoute(page: PageInfo): RouteObject[] {
   const pageTabs = tabs[page.path];
   const [firstTab] = pageTabs ?? [];
@@ -33,10 +62,8 @@ function roleRoute(page: PageInfo): RouteObject[] {
     return [
       { path: page.path, element: <Navigate to={firstTab.path} replace /> },
       {
-        element: <TabbedPlaceholder page={page} tabs={pageTabs} />,
-        children: pageTabs.map((tab) =>
-          withBoundary({ path: tab.path, element: <PlaceholderPage key={tab.path} page={{ ...page, ...tab }} /> }),
-        ),
+        element: <TabbedPages page={page} tabs={pageTabs} />,
+        children: pageTabs.map((tab) => tabRoute(page, tab)),
       },
     ];
   if (page.path === "/today") return [withBoundary({ path: page.path, element: <TodayPlaceholder page={page} /> })];

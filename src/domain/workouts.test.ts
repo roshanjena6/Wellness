@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { workout } from "@/test/fixtures";
-import { checkDuplicate, checkWorkout, describeWorkout, sessionsInLastWeek } from "./workouts";
+import {
+  checkDuplicate,
+  checkWorkout,
+  describeWorkout,
+  lastWeek,
+  newestFirst,
+  sessionsInLastWeek,
+  startingNumbers,
+} from "./workouts";
 
 const none = { sets: 0, reps: 0, weightKg: 0, minutes: 0, distanceKm: 0 };
 const today = "2026-12-28";
@@ -56,4 +64,20 @@ it("counts wellness days, not entries, in the last seven days", () => {
   const on = (wellnessDay: string) => workout({ wellnessDay });
   const log = [on("2026-12-28"), on("2026-12-28"), on("2026-12-22"), on("2026-12-21"), on("2026-12-29")];
   expect(sessionsInLastWeek(log, today)).toBe(2);
+});
+it("starts with minutes for a walk, plank or stretch, and sets for the rest", () => {
+  expect(startingNumbers("walk")).toEqual({ ...none, minutes: 20 });
+  expect(startingNumbers("plank")).toEqual({ ...none, minutes: 3 });
+  expect(startingNumbers("squat")).toEqual({ ...none, sets: 3, reps: 10 });
+});
+it("shows which of the last seven wellness days have a workout", () => {
+  const week = lastWeek([workout({ wellnessDay: "2026-12-22" }), workout({ wellnessDay: "2026-12-21" })], today);
+  expect(week).toHaveLength(7);
+  expect(week.filter((item) => item.done)).toEqual([{ day: "2026-12-22", done: true }]);
+  expect(week.at(-1)?.day).toBe(today);
+});
+it("lists the newest first and keeps the order of entries from the same moment", () => {
+  const at = (id: string, loggedAt: string) => workout({ id, loggedAt });
+  const log = [at("old", "2026-12-20T06:00:00Z"), at("a", "2026-12-27T06:00:00Z"), at("b", "2026-12-27T06:00:00.000Z")];
+  expect(newestFirst(log).map((entry) => entry.id)).toEqual(["a", "b", "old"]);
 });

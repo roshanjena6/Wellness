@@ -11,6 +11,7 @@ import { Field, FieldRow, Select, TextArea } from "@/components/Field";
 import { AnimatedNumber, ProgressBar, ProgressRing } from "@/components/Gauges";
 import { Icon, type IconName } from "@/components/Icon";
 import icons from "@/components/icons.json";
+import { FilterChips } from "@/components/FilterChips";
 import { InfoNote } from "@/components/InfoNote";
 import { Medal } from "@/components/Medal";
 import { showError, showSuccess } from "@/components/messages/store";
@@ -192,6 +193,7 @@ function Choices() {
   const [data, setData] = useState<(typeof chartData)[number]["value"]>("ok");
   const [range, setRange] = useState<"7" | "14">("7");
   const [shift, setShift] = useState<"Night" | "Morning" | "Afternoon">("Night");
+  const [gear, setGear] = useState<"" | "none">("");
   const [view, setView] = useState<"list" | "grid">("list");
   return (
     <Panel span={5}>
@@ -226,6 +228,17 @@ function Choices() {
           value={shift}
           onChange={setShift}
           options={(["Night", "Morning", "Afternoon"] as const).map((value) => ({ value, label: value }))}
+        />
+      </div>
+      <div className={styles.row}>
+        <FilterChips
+          label="Gear"
+          value={gear}
+          onChange={setGear}
+          options={[
+            { value: "", label: "Any gear" },
+            { value: "none", label: "No gear" },
+          ]}
         />
       </div>
       <Switch defaultChecked>Workout reminders</Switch>

@@ -1,0 +1,195 @@
+.between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+}
+.muscleGroup {
+  flex: 0 1 280px;
+}
+
+/* My program */
+.progress {
+  display: flex;
+  flex-direction: column;
+}
+.sessions {
+  margin-top: 1.2rem;
+}
+.push {
+  margin-top: auto;
+  padding-top: 1.2rem;
+}
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 7px;
+  margin: 1.3rem 0 0.4rem;
+}
+.week i {
+  display: block;
+  position: relative;
+  height: 54px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-on-panel) 13%, transparent);
+}
+.week .done {
+  background: var(--color-accent);
+}
+.week .done::after {
+  content: "";
+  position: absolute;
+  inset: 32px 0 auto;
+  height: 7px;
+  background: var(--color-tape);
+  border-block: 1.5px solid var(--color-on-panel);
+}
+.week span {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.82rem;
+  text-align: center;
+  color: var(--color-on-panel-muted);
+}
+.session {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.session > li {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.session > li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0.2rem;
+}
+.box,
+.editBox {
+  --figure-bg: var(--color-surface);
+  padding: 1.1rem 1.2rem;
+  border-radius: 16px;
+  background: var(--color-surface-alt);
+}
+.box {
+  margin: 0.9rem 0 0.2rem;
+}
+.withFigure {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1.1rem;
+  align-items: start;
+}
+/* An exercise a coach added has no figure. */
+.withFigure > :only-child {
+  grid-column: 1 / -1;
+}
+
+/* Cards */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  padding: 22px 24px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-lg);
+  background: var(--color-surface);
+  overflow-wrap: anywhere;
+}
+.tileFigure {
+  margin-bottom: 0.6rem;
+}
+.tile .exerciseName {
+  font-size: 1.2rem;
+  font-weight: 620;
+  font-stretch: 100%;
+  line-height: 1.3;
+}
+
+/* History */
+.historyTop {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 0.6rem;
+  margin-bottom: 0.8rem;
+}
+.historyTop h2:focus {
+  outline: none;
+}
+.historyTop p {
+  margin: 0.2rem 0 0;
+}
+.historyChoices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.historyChoices > * {
+  min-width: 158px;
+}
+.actions {
+  text-align: right;
+  white-space: nowrap;
+}
+.notes {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .withFigure {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .historyChoices {
+    flex: 1 1 100%;
+  }
+  .historyChoices > * {
+    flex: 1 1 130px;
+    min-width: 0;
+  }
+  .history thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .history,
+  .history tbody,
+  .history tr,
+  .history td {
+    display: block;
+  }
+  .history tr {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .history tr:last-child {
+    border: 0;
+  }
+  .history td {
+    border: 0;
+    padding: 3px 0;
+  }
+  .history td[data-label]::before {
+    content: attr(data-label) " ";
+    display: inline-block;
+    width: 76px;
+    color: var(--color-text-muted);
+  }
+  .history .noNotes {
+    display: none;
+  }
+  .history .actions {
+    margin-left: -0.6rem;
+    text-align: left;
+  }
+}

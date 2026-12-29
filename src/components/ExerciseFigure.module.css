@@ -2,6 +2,9 @@
   width: 128px;
   text-align: center;
 }
+.medium {
+  width: 150px;
+}
 .large {
   width: 170px;
 }

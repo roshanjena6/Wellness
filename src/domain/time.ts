@@ -101,8 +101,9 @@ export const addDays = (day: WellnessDay, days: number): WellnessDay =>
 /** Whole days from one to the other. Negative when `to` is earlier. */
 export const daysBetween = (from: WellnessDay, to: WellnessDay): number => dayNumber(to) - dayNumber(from);
 
-/** "Thu 31 Dec" */
-export const formatDay = (day: WellnessDay): string => formatDate({ epoch: dayNumber(day) * DAY, minuteOfDay: 0 }, true);
+/** "Thu 31 Dec", or "Thursday 31 Dec" when not short. */
+export const formatDay = (day: WellnessDay, short = true): string =>
+  formatDate({ epoch: dayNumber(day) * DAY, minuteOfDay: 0 }, short);
 
 /** Which clock a role reads: the employee's own, the company's, or Brisbane. */
 export function zoneFor(

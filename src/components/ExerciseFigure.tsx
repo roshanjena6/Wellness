@@ -22,10 +22,12 @@ function drawPose(from: Pose, to: Pose, progress: number) {
   };
 }
 
+type FigureSize = "small" | "medium" | "large";
+
 interface FigureProps {
   exerciseId: string;
   name: string;
-  size?: "small" | "large";
+  size?: FigureSize;
 }
 
 export function ExerciseFigure({ exerciseId, name, size = "small" }: FigureProps) {
@@ -34,7 +36,22 @@ export function ExerciseFigure({ exerciseId, name, size = "small" }: FigureProps
   return <MovingFigure from={from} to={to} name={name} size={size} />;
 }
 
-function MovingFigure({ from, to, name, size }: { from: Pose; to: Pose; name: string; size: "small" | "large" }) {
+/** A still picture part-way through the movement. Decoration only. */
+export function ExercisePose({ exerciseId }: { exerciseId: string }) {
+  const [from, to] = figures[exerciseId] ?? [];
+  if (!from || !to) return null;
+  const { body, arm, headX, headY } = drawPose(from, to, 0.55);
+  return (
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M4 95H96" className={styles.floor} />
+      <path d={body} className={styles.body} />
+      <path d={arm} className={styles.arm} />
+      <circle cx={headX} cy={headY} r="7" className={styles.head} />
+    </svg>
+  );
+}
+
+function MovingFigure({ from, to, name, size }: { from: Pose; to: Pose; name: string; size: FigureSize }) {
   const progress = useMotionValue(0);
   const reduced = useReducedMotion();
   const running = useRef<ReturnType<typeof animate> | null>(null);
@@ -57,7 +74,7 @@ function MovingFigure({ from, to, name, size }: { from: Pose; to: Pose; name: st
   };
 
   return (
-    <div className={`${styles.figure} ${size === "large" ? styles.large : ""}`}>
+    <div className={`${styles.figure} ${styles[size] ?? ""}`}>
       <svg viewBox="0 0 100 100" role="img" aria-label={`${name} movement`}>
         <path d="M4 95H96" className={styles.floor} />
         <motion.path d={body} className={styles.body} />

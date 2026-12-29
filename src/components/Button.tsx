@@ -1,6 +1,6 @@
 import { motion, type HTMLMotionProps } from "motion/react";
 import { Link } from "react-router";
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { Icon, type IconName } from "./Icon";
 import styles from "./Button.module.css";
 
@@ -33,8 +33,10 @@ export function ButtonLink({
   variant = "default",
   icon,
   children,
-  onClick,
+  ...rest
 }: {
+  ref?: Ref<HTMLAnchorElement>;
+  "aria-label"?: string;
   to: string;
   /** Passed to the next page with the address. */
   state?: unknown;
@@ -44,7 +46,7 @@ export function ButtonLink({
   onClick?: () => void;
 }) {
   return (
-    <MotionLink to={to} state={state} {...press} className={classFor(variant, "")} onClick={onClick}>
+    <MotionLink to={to} state={state} {...press} className={classFor(variant, "")} {...rest}>
       {icon && <Icon name={icon} />}
       {children}
     </MotionLink>
