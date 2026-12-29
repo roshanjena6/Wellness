@@ -8,6 +8,8 @@ export interface ErrorMessage {
   stays: boolean;
   /** Goes up when the same message is raised again: the toast shakes and its timer restarts. */
   repeats: number;
+  /** Survives the next page change, for an error that also moves the person to another page. */
+  leavesPage: boolean;
 }
 
 interface MessagesState {
@@ -24,17 +26,19 @@ export function showError({
   message,
   title = "Something needs fixing",
   stays = false,
+  leavesPage = false,
 }: {
   message: string;
   title?: string;
   stays?: boolean;
+  leavesPage?: boolean;
 }): void {
   useMessages.setState(({ errors }) => {
     if (errors.some((error) => error.message === message))
       return {
-        errors: errors.map((error) => (error.message === message ? { ...error, repeats: error.repeats + 1 } : error)),
+        errors: errors.map((error) => (error.message === message ? { ...error, repeats: error.repeats + 1, leavesPage } : error)),
       };
-    return { errors: [...errors, { id: nextId++, title, message, stays, repeats: 0 }].slice(-MOST_ERRORS) };
+    return { errors: [...errors, { id: nextId++, title, message, stays, leavesPage, repeats: 0 }].slice(-MOST_ERRORS) };
   });
 }
 
@@ -44,6 +48,13 @@ export function closeError(id: number): void {
 
 export function clearErrors(): void {
   if (useMessages.getState().errors.length) useMessages.setState({ errors: [] });
+}
+
+/** Moving to another page clears the errors, except those raised by the move itself. */
+export function clearErrorsOnPageChange(): void {
+  useMessages.setState(({ errors }) => ({
+    errors: errors.filter((error) => error.leavesPage).map((error) => ({ ...error, leavesPage: false })),
+  }));
 }
 
 /** Anything that goes right also clears the errors. */

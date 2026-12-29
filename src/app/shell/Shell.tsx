@@ -1,8 +1,10 @@
 import { useEffect, useRef } from "react";
 import { Outlet, useLocation } from "react-router";
-import { clearErrors, showSuccess } from "@/components/messages/store";
+import { clearErrorsOnPageChange, showSuccess } from "@/components/messages/store";
 import { Sky } from "@/components/sky/Sky";
-import { isSignedOutPath, roleOfPath } from "../navigation";
+import { useDataStore } from "@/data/stores/dataStore";
+import type { Id, WellnessDay } from "@/domain/types";
+import { isSignedOutPath } from "../navigation";
 import { HeaderControls } from "./HeaderControls";
 import { PageTitle } from "./PageTitle";
 import { SideMenu } from "./SideMenu";
@@ -16,14 +18,15 @@ export function Shell() {
   const shell = useShell();
   const { pathname } = useLocation();
   const [collapsed, toggleMenu] = useMenuCollapsed();
-  const signedOut = isSignedOutPath(pathname);
+  const resets = useDataStore((state) => state.resets);
+  const signedOut = isSignedOutPath(pathname) || !shell.person;
   const full = pathname === "/today";
   // Coach and platform pages belong to no company, except the platform's People page.
   const showsCompany = shell.role === "employee" || shell.role === "company" || pathname === "/platform/people";
 
   useBranding(showsCompany && !signedOut ? shell.company : null);
   usePageChange(pathname);
-  useNewDayMessage(shell.wellnessDay);
+  useNewDayMessage(shell.profile?.id ?? null, shell.wellnessDay);
 
   return (
     <div className={[styles.app, signedOut ? styles.signedOut : "", collapsed ? styles.collapsed : ""].join(" ")}>
@@ -36,12 +39,13 @@ export function Shell() {
         />
       )}
       <div className={styles.column}>
-        <Sky {...skyFor(shell)} full={full}>
+        <Sky {...skyFor(shell, signedOut)} full={full}>
           <HeaderControls shell={shell} signedOut={signedOut} showsCompany={showsCompany} />
           <PageTitle full={full} />
         </Sky>
         <main className={styles.main}>
-          <Outlet />
+          {/* Reset demo also drops page numbers, filters and open rows. */}
+          <Outlet key={resets} />
         </main>
       </div>
     </div>
@@ -54,21 +58,19 @@ function usePageChange(pathname: string) {
   useEffect(() => {
     if (previous.current === pathname) return;
     previous.current = pathname;
-    clearErrors();
+    clearErrorsOnPageChange();
     window.scrollTo(0, 0);
     document.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
   }, [pathname]);
 }
 
-function useNewDayMessage(wellnessDay: string | null) {
-  const role = roleOfPath(useLocation().pathname);
-  const company = useShell().company.id;
-  const previous = useRef({ wellnessDay, company, role });
+function useNewDayMessage(profileId: Id | null, wellnessDay: WellnessDay | null) {
+  const previous = useRef({ profileId, wellnessDay });
   useEffect(() => {
     const before = previous.current;
-    previous.current = { wellnessDay, company, role };
-    const samePerson = before.company === company && before.role === role;
-    if (samePerson && wellnessDay && before.wellnessDay && before.wellnessDay !== wellnessDay)
+    previous.current = { profileId, wellnessDay };
+    // Another person's day, or going back on Reset demo, isn't a new day.
+    if (wellnessDay && before.wellnessDay && before.profileId === profileId && wellnessDay > before.wellnessDay)
       showSuccess("A new wellness day has started");
-  }, [wellnessDay, company, role]);
+  }, [profileId, wellnessDay]);
 }

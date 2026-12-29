@@ -2,7 +2,7 @@ import type { SkyDay } from "@/components/sky/geometry";
 import { useClockStore } from "@/data/stores/clockStore";
 import { useDataStore } from "@/data/stores/dataStore";
 import { useSessionStore } from "@/data/stores/sessionStore";
-import { unreadCount } from "@/domain/notifications";
+import { inboxKeyFor, unreadCount } from "@/domain/notifications";
 import { companiesFor } from "@/domain/permissions";
 import { profileIdFor } from "@/domain/profiles";
 import {
@@ -15,16 +15,21 @@ import {
   zoneFor,
   type LocalTime,
 } from "@/domain/time";
-import type { Company, EmployeeProfile, IsoInstant, Role, TimeZoneName, WellnessDay } from "@/domain/types";
+import type { Company, EmployeeProfile, Id, IsoInstant, Person, Role, TimeZoneName, WellnessDay } from "@/domain/types";
 
 export interface Shell {
+  /** Null when nobody is signed in. */
+  person: Person | null;
   role: Role;
   roles: readonly Role[];
   company: Company;
   companies: readonly Company[];
   /** Whose initials show on the account button. */
   personName: string;
+  /** Whose notifications show. */
+  inboxKey: Id | null;
   unread: number;
+  now: IsoInstant;
   realTime: boolean;
   zone: TimeZoneName;
   local: LocalTime;
@@ -46,13 +51,17 @@ export function useShell(): Shell {
   const profile = profileId ? (data.profiles[profileId] ?? null) : null;
   const zone = zoneFor(role, company, profile);
   const local = toLocalTime(clock.now, zone);
+  const inboxKey = person && inboxKeyFor(data, { person, role, companyId: company.id });
   return {
+    person,
     role,
     roles: person?.roles ?? [],
     company,
     companies: person ? companiesFor(person, role, data.companies) : [],
     personName: person ? `${person.firstName} ${person.lastName}` : "",
-    unread: person ? unreadCount(data, profileId ?? person.id, clock.now) : 0,
+    inboxKey,
+    unread: inboxKey ? unreadCount(data, inboxKey, clock.now) : 0,
+    now: clock.now,
     realTime: clock.useRealTime,
     zone,
     local,
@@ -61,10 +70,22 @@ export function useShell(): Shell {
   };
 }
 
-export function skyFor({ local, profile, wellnessDay }: Shell): { hours: number; day: SkyDay | null; description: string } {
+/** A night shift, drawn on the signed-out pages. It belongs to nobody. */
+const sampleDay: SkyDay = {
+  dayStart: 900,
+  shift: { start: 1140, end: 420, label: "" },
+  sleep: { from: 510, until: 900 },
+  foods: [],
+  workouts: [],
+};
+
+export function skyFor(
+  { local, profile, wellnessDay }: Shell,
+  signedOut: boolean,
+): { hours: number; day: SkyDay | null; description: string } {
   const hours = local.epoch / HOUR;
   const now = formatMinutes(local.minuteOfDay);
-  if (!profile) return { hours, day: null, description: `The sky at ${now}` };
+  if (signedOut || !profile) return { hours, day: signedOut ? sampleDay : null, description: `The sky at ${now}` };
   const { shift, sleep, dayStart, timeZone } = profile;
   const range = `${formatClock(shift.start)} to ${formatClock(shift.end)}`;
   const minutesLogged = (entries: readonly { loggedAt: IsoInstant; wellnessDay: WellnessDay }[]) =>

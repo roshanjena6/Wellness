@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { NOW, profileIn, seed, withProfile, workout } from "@/test/fixtures";
+import type { AppData } from "./types";
+import { NOW, personIn, profileIn, seed, withProfile, workout } from "@/test/fixtures";
 import {
   deliveredTo,
   heldCount,
@@ -10,6 +11,8 @@ import {
   sendReminders,
   unreadCount,
   type Message,
+  markRead,
+  inboxKeyFor,
 } from "./notifications";
 
 const data = seed();
@@ -106,5 +109,32 @@ describe("reminders", () => {
     const ends = next.notifications[ID]?.filter(({ title }) => title === "December movement ends soon");
     expect(ends).toEqual([expect.objectContaining({ body: "It finishes on Thu 31 Dec.", linkTo: "/challenges" })]);
     expect(sendReminders(next, ID, "2026-12-30T10:01:00Z")).toBe(next);
+  });
+});
+
+describe("reading", () => {
+  const send = (from: AppData, title: string) =>
+    notifyPerson(from, "lin", NOW, { category: "news", title, body: "", linkTo: null });
+  const two = send(send(seed(), "First"), "Second");
+  it("marks one, or all", () => {
+    const id = two.notifications["lin"]?.[0]?.id;
+    expect(unreadCount(markRead(two, "lin", NOW, id), "lin", NOW)).toBe(1);
+    const all = markRead(two, "lin", NOW);
+    expect(unreadCount(all, "lin", NOW)).toBe(0);
+    expect(markRead(all, "lin", NOW)).toBe(all);
+  });
+  it("leaves those held for quiet hours unread", () => {
+    const held = {
+      ...two,
+      notifications: { lin: (two.notifications["lin"] ?? []).map((item) => ({ ...item, deliverAt: "2027-01-01T00:00:00Z" })) },
+    };
+    expect(markRead(held, "lin", NOW)).toBe(held);
+  });
+  it("shows the profile's list to an employee, and the person's own in other roles", () => {
+    const data = seed();
+    const viewer = { person: personIn(data, "amara"), companyId: "a" };
+    expect(inboxKeyFor(data, { ...viewer, role: "company" })).toBe("amara");
+    expect(inboxKeyFor(data, { person: personIn(data, "jordan"), companyId: "a", role: "employee" })).toBe("profile-a");
+    expect(inboxKeyFor(data, { person: personIn(data, "rev"), companyId: "b", role: "employee" })).toBe("profile-b");
   });
 });

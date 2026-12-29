@@ -60,6 +60,25 @@ export const changeProfile = (data: AppData, id: Id, change: (profile: EmployeeP
   return profile ? { ...data, profiles: { ...data.profiles, [id]: change(profile) } } : data;
 };
 
+/**
+ * Clears logs, targets, plans, badges and joined challenges. Keeps the name, display name and everything
+ * on Shift and preferences.
+ */
+export const clearedProfile = (profile: EmployeeProfile): EmployeeProfile => ({
+  ...emptyProfile(profile.id, profile.name, profile),
+  alias: profile.alias,
+  inCommunity: profile.inCommunity,
+  showOnLeaderboards: profile.showOnLeaderboards,
+  energyUnit: profile.energyUnit,
+  shift: profile.shift,
+  sleep: profile.sleep,
+  dayStart: profile.dayStart,
+  preferences: profile.preferences,
+  quietHours: profile.quietHours,
+  widgets: profile.widgets,
+  badgesInitialised: true,
+});
+
 /** Whose profile it is. A company's sample profile may belong to nobody in the directory. */
 export function ownerOf(
   data: Pick<AppData, "people" | "companies">,

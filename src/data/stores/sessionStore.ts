@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { checkSession, type SessionCheck } from "@/domain/accounts";
 import type { Viewer } from "@/domain/permissions";
-import type { AppData, Person, SessionState } from "@/domain/types";
+import type { Person, Role, SessionState } from "@/domain/types";
 import { role } from "../appDataCheck";
 import { onOtherTab, readSaved, writeSaved } from "../browserStorage";
 import { instant, number, orNull, shape, text } from "../checks";
@@ -27,13 +27,13 @@ function setSession(session: SessionState | null): void {
 }
 
 /** Starts a session. The caller has already checked the password or code. */
-export function openSession(person: Person, data: Pick<AppData, "companies"> = getData()): void {
+export function openSession(person: Person, role: Role = person.roles[0] ?? "employee"): void {
   setSession({
     personId: person.id,
     sessionVersion: person.sessionVersion,
     lastActiveAt: new Date().toISOString(),
-    role: person.roles[0] ?? "employee",
-    companyId: person.companyId ?? data.companies[0]?.id ?? "",
+    role,
+    companyId: person.companyId ?? getData().companies[0]?.id ?? "",
   });
 }
 export const closeSession = (): void => {
@@ -66,15 +66,18 @@ export function currentViewer(): Viewer | null {
     : null;
 }
 
+/** Picks up what another tab saved. This tab keeps its own role and company. */
+export function reloadSession(): void {
+  const saved = readSaved(KEY, check);
+  const { session } = useSessionStore.getState();
+  const samePerson = saved && session && saved.personId === session.personId;
+  useSessionStore.setState({
+    session: samePerson ? { ...saved, role: session.role, companyId: session.companyId } : saved,
+  });
+}
+
 /** Loads the session and follows sign-in, sign-out and activity in other tabs. Each tab keeps its own role and company. */
 export function startSessionStore(): () => void {
   useSessionStore.setState({ session: readSaved(KEY, check) });
-  return onOtherTab(KEY, () => {
-    const saved = readSaved(KEY, check);
-    const { session } = useSessionStore.getState();
-    const samePerson = saved && session && saved.personId === session.personId;
-    useSessionStore.setState({
-      session: samePerson ? { ...saved, role: session.role, companyId: session.companyId } : saved,
-    });
-  });
+  return onOtherTab(KEY, reloadSession);
 }

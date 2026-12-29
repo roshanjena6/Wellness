@@ -61,8 +61,13 @@ export function createLocalRepository(onDamaged: () => void, files: FileStorage 
     },
     async reset() {
       const data = loadSeed();
+      // The data goes last, so other tabs hear about it together with the change of session that follows.
+      const problem: unknown = await files.clear().then(
+        () => null,
+        (error: unknown) => error,
+      );
       await save(data);
-      await files.clear();
+      if (problem) throw problem;
       return data;
     },
     getFile: (id) => files.get(id),

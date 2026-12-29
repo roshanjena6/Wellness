@@ -1,6 +1,7 @@
 import { challengeState } from "./challenges";
 import { newId } from "./id";
-import { changeProfile } from "./profiles";
+import type { Viewer } from "./permissions";
+import { changeProfile, profileIdFor } from "./profiles";
 import { formatClock, formatDay, daysBetween, isWithin, logTimes, minutesOf, nextTimeAt, toLocalTime } from "./time";
 import type { AppData, AppNotification, DemoEmail, EmployeeProfile, Id, IsoInstant } from "./types";
 
@@ -16,6 +17,12 @@ export function quietUntil(
   const { minuteOfDay } = toLocalTime(now, timeZone);
   if (from === until || !isWithin(minuteOfDay, minutesOf(from), minutesOf(until))) return null;
   return nextTimeAt(until, now, timeZone);
+}
+
+/** Whose list to show: the employee profile in the Employee role, the person's own in every other role. */
+export function inboxKeyFor(data: Pick<AppData, "companies">, { person, role, companyId }: Viewer): Id {
+  const company = data.companies.find((item) => item.id === companyId) ?? null;
+  return (role === "employee" && profileIdFor(person, company)) || person.id;
 }
 
 const append = (data: AppData, key: Id, message: Message, now: IsoInstant, deliverAt: IsoInstant | null): AppData => ({
@@ -62,6 +69,17 @@ export function notifyPerson(data: AppData, personId: Id, now: IsoInstant, messa
     : next;
 }
 
+/** A security message about someone's own account. It goes to the list they are using, and always by email. */
+export function notifyAccount(data: AppData, personId: Id, key: Id, now: IsoInstant, message: Message): AppData {
+  const person = data.people.find((item) => item.id === personId);
+  if (!person) return data;
+  return sendEmail(append(data, key, message, now, null), now, {
+    to: person.email,
+    subject: message.title,
+    body: message.body,
+  });
+}
+
 const isDelivered = (item: AppNotification, now: IsoInstant) =>
   item.deliverAt === null || Date.parse(item.deliverAt) <= Date.parse(now);
 
@@ -71,6 +89,17 @@ export const heldCount = (data: AppData, key: Id, now: IsoInstant): number =>
   (data.notifications[key] ?? []).filter((item) => !isDelivered(item, now)).length;
 export const unreadCount = (data: AppData, key: Id, now: IsoInstant): number =>
   deliveredTo(data, key, now).filter((item) => !item.read).length;
+
+/** Marks one as read, or all of them. Those still held for quiet hours stay unread. */
+export function markRead(data: AppData, key: Id, now: IsoInstant, id?: Id): AppData {
+  const list = data.notifications[key] ?? [];
+  const isDue = (item: AppNotification) => !item.read && isDelivered(item, now) && (id === undefined || item.id === id);
+  if (!list.some(isDue)) return data;
+  return {
+    ...data,
+    notifications: { ...data.notifications, [key]: list.map((item) => (isDue(item) ? { ...item, read: true } : item)) },
+  };
+}
 
 /** Adds the reminders that are due. Returns the same data when there are none. */
 export function sendReminders(data: AppData, profileId: Id, now: IsoInstant): AppData {

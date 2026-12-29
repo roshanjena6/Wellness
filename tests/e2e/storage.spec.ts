@@ -1,10 +1,9 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { open, startSignedIn, title } from "./helpers";
 
-const title = (page: Page) => page.getByRole("heading", { level: 1 });
-const open = async (page: Page, path = "/today") => {
-  await page.goto(path);
-  await expect(title(page)).toBeVisible();
-};
+test.beforeEach(async ({ page }) => {
+  await startSignedIn(page);
+});
 
 test("the clock and company survive a refresh", async ({ page }) => {
   await open(page);
@@ -37,6 +36,7 @@ test("damaged data is set aside, and the person is told once", async ({ page }) 
 test("another open tab picks up the clock", async ({ context }) => {
   const first = await context.newPage();
   const second = await context.newPage();
+  await startSignedIn(first);
   await open(first);
   await open(second);
   await first.getByRole("button", { name: "+6 hours" }).click();

@@ -1,6 +1,12 @@
 import { expect, it } from "vitest";
 import { companyIn, personIn, profileIn, seed, withCompany } from "@/test/fixtures";
-import { activeEmployees, ensureProfile, ownerOf, profileIdFor } from "./profiles";
+import {
+  activeEmployees,
+  ensureProfile,
+  ownerOf,
+  profileIdFor,
+  clearedProfile,
+} from "./profiles";
 
 const data = seed();
 const company = companyIn(data, "a");
@@ -28,4 +34,22 @@ it("calls the reviewer Alex in a company without a sample profile", () => {
 it("finds active employees, not admins or invited people", () => {
   expect(activeEmployees(data, "a").map(({ id }) => id)).toEqual(["jordan", "amara"]);
   expect(activeEmployees(data, "all")).toHaveLength(6);
+});
+
+it("clears logs, targets, plans and badges, but keeps the names and preferences", () => {
+  const before = { ...profileIn(seed(), "profile-a"), energyUnit: "kJ" as const };
+  const after = clearedProfile(before);
+  expect(after).toMatchObject({
+    foodLog: [],
+    workoutLog: [],
+    customFoods: [],
+    mealPlans: [],
+    favouritePlanIds: [],
+    programId: null,
+    target: null,
+    badges: {},
+    joinedChallengeIds: [],
+  });
+  for (const kept of ["id", "name", "alias", "timeZone", "energyUnit", "shift", "sleep", "dayStart", "preferences", "quietHours", "widgets"] as const)
+    expect(after[kept], kept).toEqual(before[kept]);
 });

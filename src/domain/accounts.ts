@@ -106,6 +106,10 @@ export function checkEmailCode(
   };
 }
 
+/** The sample accounts on the sign-in page. */
+export const demoAccounts = (people: readonly Person[]): Person[] =>
+  people.filter((person) => person.isDemo && person.status === "Active");
+
 /* The session, checked on every page load and action */
 
 export type SignedOutReason = "none" | "missing" | "deactivated" | "elsewhere" | "idle";
@@ -123,7 +127,8 @@ export function checkSession(
   const person = data.people.find((item) => item.id === session.personId);
   if (!person) return { signedIn: false, reason: "missing" };
   if (person.status !== "Active") return { signedIn: false, reason: "deactivated" };
-  if (person.sessionVersion !== session.sessionVersion) return { signedIn: false, reason: "elsewhere" };
+  // A newer session means another tab changed the password, and its data hasn't reached this tab yet.
+  if (session.sessionVersion < person.sessionVersion) return { signedIn: false, reason: "elsewhere" };
   const idle = now - Date.parse(session.lastActiveAt ?? "");
   if (!(idle <= IDLE_LIMIT)) return { signedIn: false, reason: "idle" };
   const role = person.roles.includes(session.role) ? session.role : person.roles[0];

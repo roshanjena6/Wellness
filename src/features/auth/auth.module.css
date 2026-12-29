@@ -1,0 +1,58 @@
+.fields {
+  display: grid;
+  gap: 0.9rem;
+  max-width: 420px;
+  margin: 1rem 0 1.2rem;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+/* The heading and button just fit side by side on a phone. */
+.between {
+  column-gap: 0;
+  justify-content: space-between;
+}
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 1rem;
+  padding: 14px 18px;
+  border-radius: var(--r-md);
+  background: var(--color-surface-alt);
+  font-size: 0.94rem;
+}
+.notice p {
+  max-width: none;
+  margin: 0;
+}
+.notice svg {
+  flex: none;
+  margin-top: 1px;
+}
+.accounts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  align-items: start;
+  gap: 10px;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.accounts .account {
+  justify-content: flex-start;
+  gap: 13px;
+  width: 100%;
+  padding: 11px 14px;
+  text-align: left;
+}
+.account small {
+  display: block;
+  color: var(--color-text-muted);
+  font-weight: 450;
+  font-size: 0.86rem;
+  line-height: 1.35;
+}

@@ -139,6 +139,9 @@ describe("session checks", () => {
   ] as const)("signs out: %s", (_, from, change, reason) => {
     expect(checkSession(from, { ...session, ...change }, now)).toEqual({ signedIn: false, reason });
   });
+  it("keeps a session that is newer than the data this tab has", () => {
+    expect(checkSession(data, { ...session, sessionVersion: 2 }, now).signedIn).toBe(true);
+  });
   it("lasts exactly 30 minutes", () => {
     expect(checkSession(data, session, now + IDLE_LIMIT).signedIn).toBe(true);
   });

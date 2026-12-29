@@ -25,3 +25,9 @@
   gap: 0.6rem;
   margin-top: 12px;
 }
+.saved {
+  margin-top: 12px;
+}
+.saved svg {
+  vertical-align: -4px;
+}

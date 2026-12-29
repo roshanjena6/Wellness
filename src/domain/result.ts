@@ -7,6 +7,8 @@ export interface Refusal {
   field?: string;
   /** The message has no timer. */
   stays?: true;
+  /** The person is moved to another page too, so the message survives that one change of page. */
+  leavesPage?: true;
 }
 export type Result<Value extends object = object> = ({ ok: true } & Value) | Refusal;
 

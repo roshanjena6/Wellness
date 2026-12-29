@@ -108,22 +108,7 @@ export const tabs: Readonly<Record<string, readonly TabInfo[]>> = {
   ],
 };
 
-export const signedOutPages: readonly PageInfo[] = [
-  page("/login", "Sign in", "you", 3, "Wellness that fits around your shift.", { title: "WorkWell" }),
-  page("/forgot-password", "Reset your password", "you", 3, "Enter your work email.", { title: "WorkWell" }),
-  page("/set-password/:emailId", "Choose a password", "you", 3, "Choose a password.", { title: "WorkWell" }),
-  page("/verify", "Enter your code", "you", 3, "Enter your code.", { title: "WorkWell" }),
-];
-
-export const everyonePages: readonly PageInfo[] = [
-  page("/notifications", "Notifications", "bell", 3, "Reminders, replies and news."),
-  page("/account", "Your account", "you", 3, "Password, sign-in security and your data."),
-];
-
-export const demoPages: readonly PageInfo[] = [
-  page("/demo/whats-real", "What’s real in this prototype", "info", 3, "What works now, and what comes at launch."),
-  page("/demo/inbox", "Demo inbox", "mail", 3, "Every email the app would have sent."),
-];
+const signedOutPaths = ["/login", "/forgot-password", "/set-password", "/verify"];
 
 export const firstPageOf = (role: Role): string => rolePages[role][0]?.path ?? "/account";
 
@@ -136,4 +121,4 @@ export function roleOfPath(pathname: string): Role | null {
 }
 
 export const isSignedOutPath = (pathname: string): boolean =>
-  signedOutPages.some((item) => isUnder(pathname, item.path.replace("/:emailId", "")));
+  signedOutPaths.some((path) => isUnder(pathname, path));

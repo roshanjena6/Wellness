@@ -30,5 +30,5 @@ export default tseslint.config(
   },
   { files: ["src/**/*.{ts,tsx}"], ...reactHooks.configs.flat.recommended },
   { files: ["scripts/*.mjs"], languageOptions: { globals: globals.node } },
-  { files: ["src/data/**/*.ts", "tests/e2e/**/*.ts"], rules: { "no-restricted-globals": "off" } },
+  { files: ["src/data/**/*.ts", "src/**/*.test.ts", "tests/e2e/**/*.ts"], rules: { "no-restricted-globals": "off" } },
 );

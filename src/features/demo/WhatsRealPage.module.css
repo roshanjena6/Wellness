@@ -1,0 +1,6 @@
+.scroll {
+  overflow-x: auto;
+}
+.scroll tbody th {
+  font-weight: 700;
+}

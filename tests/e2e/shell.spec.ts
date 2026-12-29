@@ -1,11 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Role } from "../../src/domain/types";
+import { changeRole, open, startSignedIn, title } from "./helpers";
 
-const open = async (page: Page, path: string) => {
-  await page.goto(path);
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-};
-const title = (page: Page) => page.getByRole("heading", { level: 1 });
+test.beforeEach(async ({ page }) => {
+  await startSignedIn(page);
+});
+
 
 const pages: [path: string, title: string][] = [
   ["/today", "You’re on shift, Jordan"],
@@ -43,10 +44,7 @@ const pages: [path: string, title: string][] = [
   ["/platform/audit", "Audit log"],
   ["/notifications", "Notifications"],
   ["/account", "Your account"],
-  ["/login", "WorkWell"],
-  ["/forgot-password", "WorkWell"],
   ["/set-password/example", "WorkWell"],
-  ["/verify", "WorkWell"],
   ["/demo/whats-real", "What’s real in this prototype"],
   ["/demo/inbox", "Demo inbox"],
   ["/nothing-here", "Page not found"],
@@ -62,8 +60,13 @@ test("every address opens its page without errors or outside requests", async ({
   page.on("request", (request) => {
     if (/^https?:/.test(request.url()) && !request.url().startsWith(baseURL ?? "")) problems.push(request.url());
   });
+  await open(page, "/today");
   for (const [path, name] of pages) {
+    const role = ({ company: "company", coach: "coach", platform: "super" } as Record<string, Role>)[path.split("/")[1] ?? ""];
+    await changeRole(page, role ?? "employee");
     await page.goto(path);
+    // The address stays, so the page did not send them somewhere else.
+    if (!["/train", "/eat"].includes(path)) await expect(page).toHaveURL(path);
     await expect(title(page), path).toHaveAccessibleName(name);
   }
   expect(problems).toEqual([]);
@@ -130,7 +133,7 @@ test("the company can be changed from the demo panel on a phone", async ({ page 
 for (const width of [360, 390, 768, 1024])
   test(`nothing scrolls sideways or is cut off at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
-    for (const path of ["/today", "/company/people", "/eat/log", "/login", "/demo/whats-real", "/dev/components"]) {
+    for (const path of ["/today", "/eat/log", "/account", "/set-password/example", "/demo/whats-real", "/dev/components"]) {
       await open(page, path);
       if (path === "/dev/components") await expect(page.getByRole("heading", { name: "Icons" })).toBeAttached();
       const result = await page.evaluate(() => {
@@ -155,7 +158,7 @@ for (const colorScheme of ["light", "dark"] as const)
     test(`accessibility checks pass in ${colorScheme} at ${width}px`, async ({ page }) => {
       await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
       await page.setViewportSize({ width, height: 844 });
-      for (const path of ["/today", "/eat/log", "/login", "/dev/components"]) {
+      for (const path of ["/today", "/eat/log", "/dev/components"]) {
         await open(page, path);
         if (path === "/dev/components") await expect(page.getByRole("heading", { name: "Icons" })).toBeAttached();
         // The title fades in even with reduced motion.

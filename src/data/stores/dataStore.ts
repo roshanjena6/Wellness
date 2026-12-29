@@ -52,7 +52,8 @@ export function updateData(change: (data: AppData) => AppData): void {
   timer ??= setTimeout(() => void saveNow(), SAVE_EVERY);
 }
 
-export async function resetData(): Promise<AppData> {
+/** `onReplaced` runs in the same step as the change, so nothing sees the new data with the old session. */
+export async function resetData(onReplaced: (data: AppData) => void = () => undefined): Promise<void> {
   if (timer !== null) clearTimeout(timer);
   timer = null;
   let data: AppData;
@@ -65,7 +66,7 @@ export async function resetData(): Promise<AppData> {
     if (error instanceof StorageFullError) failedSaves = 1;
   }
   useDataStore.setState(({ resets }) => ({ data, failedSaves, recovered: false, resets: resets + 1 }));
-  return data;
+  onReplaced(data);
 }
 
 /** Loads the data, then keeps it saved and in step with other tabs. Returns a function that stops it. */

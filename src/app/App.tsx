@@ -3,12 +3,14 @@ import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { Messages } from "@/components/messages/Messages";
 import { routes } from "./routes";
+import { useEndingMessage } from "./guards";
 import { useStorageMessages } from "./useStorageMessages";
 
 const router = createBrowserRouter(routes);
 
 export function App() {
   useStorageMessages();
+  useEndingMessage();
   return (
     <MotionConfig reducedMotion="user">
       <RouterProvider router={router} />

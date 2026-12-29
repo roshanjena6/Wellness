@@ -3,15 +3,16 @@ import { Link, useNavigate } from "react-router";
 import { Dropdown, type DropdownOption } from "@/components/Dropdown";
 import { Icon, type IconName } from "@/components/Icon";
 import { Popover } from "@/components/Popover";
+import { showError } from "@/components/messages/store";
 import { useIsPhone } from "@/components/useIsPhone";
 import { moveClock } from "@/data/stores/clockStore";
 import { initialsOf } from "@/domain/branding";
 import { formatDate, formatMinutes } from "@/domain/time";
 import type { Company, Role } from "@/domain/types";
+import { changeCompany, changeRole } from "@/features/auth/service";
 import { showDemo } from "../config";
-import { firstPageOf, roleNames } from "../navigation";
+import { roleNames } from "../navigation";
 import { DemoPanel } from "./DemoPanel";
-import { setCompany, setRole } from "./previewSession";
 import type { Shell } from "./useShell";
 import styles from "./HeaderControls.module.css";
 
@@ -20,6 +21,11 @@ const roleDetails: Record<Role, { description: string; icon: IconName }> = {
   company: { description: "People, reports and branding", icon: "comps" },
   coach: { description: "Programs and recipes", icon: "clip" },
   super: { description: "Every company", icon: "shield" },
+};
+
+export const chooseCompany = (companyId: string): void => {
+  const result = changeCompany(companyId);
+  if (!result.ok) showError(result);
 };
 
 export const companyOptions = (companies: readonly Company[]): DropdownOption<string>[] =>
@@ -53,8 +59,9 @@ export function HeaderControls({
         options={roles.map((value) => ({ value, label: roleNames[value], ...roleDetails[value] }))}
         value={role}
         onChange={(next) => {
-          setRole(next);
-          void navigate(firstPageOf(next));
+          const result = changeRole(next);
+          if (result.ok) void navigate(result.firstPage);
+          else showError(result);
         }}
       />
       {showsCompany && !phone && (
@@ -64,7 +71,7 @@ export function HeaderControls({
           className={styles.control}
           options={companyOptions(companies)}
           value={company.id}
-          onChange={setCompany}
+          onChange={chooseCompany}
         />
       )}
       <span className={styles.now}>
@@ -134,6 +141,7 @@ function DemoButton({
       <Popover open={open} anchor={button} onDismiss={dismiss} align="edge" className={styles.panel}>
         <DemoPanel
           shell={shell}
+          signedOut={signedOut}
           showsCompany={showsCompany}
           onClose={() => {
             setOpen(false);

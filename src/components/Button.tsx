@@ -29,19 +29,22 @@ const MotionLink = motion.create(Link);
 
 export function ButtonLink({
   to,
+  state,
   variant = "default",
   icon,
   children,
   onClick,
 }: {
   to: string;
+  /** Passed to the next page with the address. */
+  state?: unknown;
   variant?: ButtonVariant;
   icon?: IconName;
   children: ReactNode;
   onClick?: () => void;
 }) {
   return (
-    <MotionLink to={to} {...press} className={classFor(variant, "")} onClick={onClick}>
+    <MotionLink to={to} state={state} {...press} className={classFor(variant, "")} onClick={onClick}>
       {icon && <Icon name={icon} />}
       {children}
     </MotionLink>
