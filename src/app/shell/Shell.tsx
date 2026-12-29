@@ -25,6 +25,7 @@ export function Shell() {
   const showsCompany = shell.role === "employee" || shell.role === "company" || pathname === "/platform/people";
 
   useBranding(showsCompany && !signedOut ? shell.company : null);
+  useAppBadge(signedOut ? 0 : shell.unread);
   usePageChange(pathname);
   useNewDayMessage(shell.profile, shell.wellnessDay);
 
@@ -62,6 +63,14 @@ function usePageChange(pathname: string) {
     window.scrollTo(0, 0);
     document.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
   }, [pathname]);
+}
+
+/** The unread count on the installed app's icon, where the device supports it. */
+function useAppBadge(unread: number) {
+  useEffect(() => {
+    if (!("setAppBadge" in navigator)) return;
+    (unread ? navigator.setAppBadge(unread) : navigator.clearAppBadge()).catch(() => undefined);
+  }, [unread]);
 }
 
 function useNewDayMessage(profile: EmployeeProfile | null, wellnessDay: WellnessDay | null) {

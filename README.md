@@ -28,3 +28,9 @@ You need Node.js 22 or newer. Open `reference/prototype.html` in a browser to se
 Demo password: `Shift2026!`
 
 Browser-only sign-in is for demonstration. Do not enter real passwords or employee health details until there is a secure server.
+
+## Hosting
+`npm run build` puts the app in `dist/`. Installing on a phone needs HTTPS. The host must:
+- send every path that isn't a file to `index.html`
+- serve `manifest.webmanifest` as `application/manifest+json`
+- send `sw.js`, `index.html` and `manifest.webmanifest` with `Cache-Control: no-cache`. Files in `assets/` can be cached for a year.

@@ -3,6 +3,7 @@ import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { Celebration } from "@/components/celebration/Celebration";
 import { Messages } from "@/components/messages/Messages";
+import { UpdateMessage } from "@/features/install/UpdateMessage";
 import { routes } from "./routes";
 import { useEndingMessage } from "./guards";
 import { useStorageMessages } from "./useStorageMessages";
@@ -16,6 +17,7 @@ export function App() {
     <MotionConfig reducedMotion="user">
       <RouterProvider router={router} />
       <Messages />
+      <UpdateMessage />
       <Celebration />
     </MotionConfig>
   );

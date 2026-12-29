@@ -7,6 +7,7 @@ import { Field } from "@/components/Field";
 import { InfoNote } from "@/components/InfoNote";
 import layout from "@/components/layout.module.css";
 import { clearErrors, showError } from "@/components/messages/store";
+import { OutsideLink } from "@/components/OutsideLink";
 import { PageGrid, Panel } from "@/components/Panel";
 import { useDataStore } from "@/data/stores/dataStore";
 import { documentsFor, isSafeLink } from "@/domain/documents";
@@ -104,9 +105,9 @@ function DocumentRow({
           {body && <p className={styles.body}>{body}</p>}
           {isSafeLink(link) && (
             <p>
-              <a href={link} target="_blank" rel="noopener noreferrer">
+              <OutsideLink href={link}>
                 Open the link
-              </a>
+              </OutsideLink>
             </p>
           )}
           {file?.mimeType.startsWith("image/") && <Picture id={id} fileId={file.fileId} title={title} />}

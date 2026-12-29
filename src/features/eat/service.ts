@@ -1,4 +1,5 @@
 import { foodCatalogue } from "@/data/seed";
+import { protectStorage } from "@/data/storageCare";
 import { getNow } from "@/data/stores/clockStore";
 import { getData, repository, updateData } from "@/data/stores/dataStore";
 import { findByBarcode, normaliseBarcode } from "@/domain/barcode";
@@ -42,8 +43,10 @@ function change(profileId: Id, apply: (profile: EmployeeProfile) => EmployeeProf
   updateData((data) => changeProfile(data, profileId, apply));
   return { ok: true };
 }
-const addEntry = (profileId: Id, entry: FoodEntry) =>
-  change(profileId, (profile) => ({ ...profile, foodLog: [...profile.foodLog, entry] }));
+function addEntry(profileId: Id, entry: FoodEntry): { ok: true } {
+  void protectStorage();
+  return change(profileId, (profile) => ({ ...profile, foodLog: [...profile.foodLog, entry] }));
+}
 const checkMeal = (meal: string): meal is MealTime => (MEAL_TIMES as readonly string[]).includes(meal);
 
 // Food log

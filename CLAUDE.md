@@ -8,7 +8,7 @@ Mobile-first wellness web app for Australian shift workers. This project rebuild
 Everything runs and saves in the browser. There is no server, database or API yet.
 
 ## Status
-Phases 1 to 9 are done: tooling, styles, shared components and the shell; every rule in `src/domain`, saving in `src/data` and the stores in `src/data/stores`; then sign-in, session checks, guards, the Demo panel, Your account and Notifications; then Train and Eat; then the charts, Today, Challenges and badges; then Community, Moderation, Documents, and Shift and preferences; then every Company admin page; then the Coach pages and the rest of the Platform admin pages. Every page is built. Phase 10 makes the app installable. `/dev/components` (development only) shows every component. Work follows the phases in `docs/BUILD-PROMPTS.md`, one at a time. Update this section as phases finish.
+Phases 1 to 10 are done: tooling, styles, shared components and the shell; every rule in `src/domain`, saving in `src/data` and the stores in `src/data/stores`; then sign-in, session checks, guards, the Demo panel, Your account and Notifications; then Train and Eat; then the charts, Today, Challenges and badges; then Community, Moderation, Documents, and Shift and preferences; then every Company admin page; then the Coach pages and the rest of the Platform admin pages. Every page is built, and the app installs and works offline. Phase 11 checks everything against the requirements. `/dev/components` (development only) shows every component. Work follows the phases in `docs/BUILD-PROMPTS.md`, one at a time. Update this section as phases finish.
 
 ## Read before coding
 - `docs/REQUIREMENTS.md`: every screen, rule, message and acceptance check
@@ -63,12 +63,17 @@ No Tailwind, no UI component library, no CSS-in-JS. Styles are CSS Modules that 
 - Classes shared by pages (rows, boxes, tiles) are in `src/components/layout.module.css`.
 - Forms use `useForm` (`src/components/useForm.ts`). It shows a refusal, marks the field named in `field` and moves to it. Never clear what was typed.
 - Browser tests start with `startSignedIn` and `startWith` in `tests/e2e/helpers.ts`. `checkLayout` there adds the sideways scrolling and accessibility tests for a page.
+- `src/features/install` has the install card, the update message and service worker registration (`updates.ts`). Only the built app has a service worker, and only a click on Update reloads the page. `npm run build` makes the worker from the settings in `vite.config.ts`.
+- `reference/pwa/` was never supplied, so `public/manifest.webmanifest` was written from REQUIREMENTS.md section 12 and `scripts/make-icons.mjs` draws the icons from `public/favicon.svg`.
+- Import my data reads the file in `src/data/exportedData.ts` and applies it with `replaceOwnData` (`src/domain/myData.ts`).
+- Links to other websites use `OutsideLink`, which says when the person is offline.
+- `tests/e2e/production.spec.ts` serves `dist` itself, to test offline use and updates. Playwright builds `dist` first.
 
 ## Folders
 ```
 src/app/         routes, providers, shell, guards
 src/components/  shared UI: Button, Field, Select, Dropdown, Panel, Toaster, Pager, InfoNote, charts/, motion/, sky/
-src/features/    auth, today, train, eat, challenges, community, documents, people, groups, reports, branding, coach, platform, notifications, account, demo
+src/features/    auth, today, train, eat, challenges, community, documents, people, groups, reports, branding, coach, platform, notifications, account, install, demo
 src/domain/      types and pure rules
 src/data/        repository, local storage, file storage, seed, analytics adapter
 src/styles/      tokens.css, base.css

@@ -1,3 +1,4 @@
+import { protectStorage } from "@/data/storageCare";
 import { getNow } from "@/data/stores/clockStore";
 import { getData, updateData } from "@/data/stores/dataStore";
 import { newId } from "@/domain/id";
@@ -33,6 +34,7 @@ export function logWorkout(exerciseId: Id, details: WorkoutDetails, daysBack = 0
   const entry: WorkoutEntry = { id: newId(), exerciseId, ...clean(details), ...logTimes(now, own.profile, daysBack) };
   const fresh = checkDuplicate(entry, own.profile.workoutLog, logTimes(now, own.profile).wellnessDay);
   if (!fresh.ok) return fresh;
+  void protectStorage();
   change(own.profileId, (profile) => ({ ...profile, workoutLog: [...profile.workoutLog, entry] }));
   return { ok: true, entry };
 }

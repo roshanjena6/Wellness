@@ -18,6 +18,7 @@ import { suggestedPrograms } from "@/domain/progress";
 import { formatClock, formatMinutes, formatShortDay, toLocalTime, weekdayOf } from "@/domain/time";
 import type { EmployeeProfile, Id, WellnessDay } from "@/domain/types";
 import { newestFirst, sessionsInLastWeek } from "@/domain/workouts";
+import { InstallCard } from "../install/InstallCard";
 import { ProgramCard } from "../train/ProgramItems";
 import { startProgram } from "../train/service";
 import { EnergyPanel } from "./EnergyPanel";
@@ -49,6 +50,7 @@ function Panels({ profile, today }: TodayProps) {
     <PageGrid>
       <EnergyPanel profile={profile} today={today} />
       <ProgramPanel profile={profile} today={today} headingRef={programHeading} />
+      <InstallCard place="today" canExport />
       <LoggedPanel profile={profile} today={today} />
       {widgets.challenge && <ChallengePanel profile={profile} today={today} />}
       <ProgressPanels profile={profile} today={today} />

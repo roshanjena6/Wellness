@@ -66,6 +66,12 @@ export const chartData = async (page: Page, choice: RegExp) => {
 };
 
 export const main = (page: Page) => page.getByRole("main");
+/** Logs a food on the Eat page. */
+export const logFood = async (page: Page) => {
+  await page.getByLabel("Search foods").fill("muesli bar");
+  await page.getByRole("button", { name: "Add Muesli bar" }).click();
+  await page.getByRole("button", { name: "Log food" }).click();
+};
 /** What the app has saved in the browser. */
 export const saved = async (page: Page): Promise<AppData> => {
   await page.waitForTimeout(500); // Saving waits 300 ms.

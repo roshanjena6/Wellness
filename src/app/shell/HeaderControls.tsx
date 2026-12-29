@@ -5,6 +5,7 @@ import { Icon, type IconName } from "@/components/Icon";
 import { Popover } from "@/components/Popover";
 import { showError } from "@/components/messages/store";
 import { useIsPhone } from "@/components/useIsPhone";
+import { useOnline } from "@/components/useOnline";
 import { moveClock } from "@/data/stores/clockStore";
 import { initialsOf } from "@/domain/branding";
 import { formatDate, formatMinutes } from "@/domain/time";
@@ -49,7 +50,13 @@ export function HeaderControls({
   const navigate = useNavigate();
   const { role, roles, company, companies, local, realTime, unread, personName } = shell;
 
-  if (signedOut) return <div className={styles.controls}>{showDemo && <DemoButton shell={shell} signedOut />}</div>;
+  if (signedOut)
+    return (
+      <div className={styles.controls}>
+        <OfflineLabel />
+        {showDemo && <DemoButton shell={shell} signedOut />}
+      </div>
+    );
   return (
     <div className={styles.controls}>
       <Dropdown
@@ -74,6 +81,7 @@ export function HeaderControls({
           onChange={chooseCompany}
         />
       )}
+      <OfflineLabel />
       <span className={styles.now}>
         {formatDate(local, true)}, {formatMinutes(local.minuteOfDay)}
       </span>
@@ -105,6 +113,16 @@ export function HeaderControls({
         {initialsOf(personName)}
       </Link>
     </div>
+  );
+}
+
+function OfflineLabel() {
+  const online = useOnline();
+  // Always there, so screen readers announce the change.
+  return (
+    <span role="status" className={styles.connection}>
+      {!online && <span className={styles.offline}>Offline</span>}
+    </span>
   );
 }
 

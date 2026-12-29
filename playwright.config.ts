@@ -12,5 +12,9 @@ export default defineConfig({
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], channel: "chrome", viewport: { width: 1360, height: 900 } } },
   ],
-  webServer: { command: "npm run dev", url: "http://localhost:5173", reuseExistingServer: true },
+  webServer: [
+    { command: "npm run dev", url: "http://localhost:5173", reuseExistingServer: true },
+    // production.spec.ts serves this build itself. It is built afresh each time, so an old one is never tested.
+    { command: "npm run build && npm run preview -- --port 4173 --strictPort", url: "http://localhost:4173", reuseExistingServer: false },
+  ],
 });

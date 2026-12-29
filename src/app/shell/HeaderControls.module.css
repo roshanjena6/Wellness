@@ -5,7 +5,7 @@
   justify-content: flex-end;
   align-items: center;
   gap: 8px;
-  padding: 16px 18px;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 18px 16px;
 }
 .controls .control {
   display: flex;
@@ -27,6 +27,18 @@
 .controls .control:hover {
   border-color: var(--color-on-panel);
   background: color-mix(in srgb, var(--night-ink) 68%, transparent);
+}
+.connection {
+  display: contents;
+}
+.offline {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: 0.8rem;
+  font-weight: 660;
 }
 .now {
   margin: 0 4px 0 8px;
@@ -95,6 +107,6 @@
   .controls {
     justify-content: flex-start;
     gap: 6px;
-    padding: 12px;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 12px 12px;
   }
 }
